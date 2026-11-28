@@ -1,0 +1,53 @@
+# WerbSMSI.AI – Développé par @WerbHat
+# Système IA isolé (roadmap annexe E) : moteur + passerelle.
+# - le moteur n'est que sur le réseau « interne » (sans route vers l'extérieur) et n'est joignable que par la passerelle ;
+# - la passerelle est aussi sur « exposition » pour publier son port (Docker ne publie pas de port sur un réseau interne) ;
+# - seul le port HTTPS de la passerelle est publié (îlot isolé) ; en poste autonome, le publier sur 127.0.0.1 uniquement.
+# Images chargées depuis le kit USB (`docker load`), versions figées.
+name: werbsmsi-ai
+
+services:
+  moteur:
+    image: ollama/ollama:0.40.17
+    restart: unless-stopped
+    environment:
+      OLLAMA_HOST: 0.0.0.0:11434          # dans le réseau interne seulement
+      OLLAMA_KEEP_ALIVE: 30m
+      OLLAMA_NOHISTORY: "1"
+      OLLAMA_NO_CLOUD: "1"
+    volumes:
+      - ./modeles:/root/.ollama           # modèles installés depuis le kit, empreintes vérifiées
+    networks: [interne]
+    # Carte NVIDIA : décommenter (NVIDIA Container Toolkit requis)
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices: [{ driver: nvidia, count: all, capabilities: [gpu] }]
+    # AMD Ryzen AI Max+ : image ollama/ollama:0.40.17-rocm et périphériques /dev/kfd, /dev/dri
+
+  passerelle:
+    image: werbsmsi-ai/passerelle:0.1.0
+    build:
+      context: ..
+      dockerfile: deploiement/Dockerfile
+    restart: unless-stopped
+    depends_on: [moteur]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    tmpfs: [/tmp]
+    environment:
+      WERBSMSI_AI_CONFIG: /app/config/werbsmsi_ai.json
+    volumes:
+      - ./config:/app/config:ro           # werbsmsi_ai.json (moteur.url = http://moteur:11434, passerelle.hote = 0.0.0.0)
+      - ./donnees:/app/donnees            # index, journaux, traces, identite/ et certificats/ (outils/identite.py)
+      - ./corpus:/app/corpus:ro           # corpus externe validé
+      - ./espace:/espace:ro               # espace WerbSMSI (werbsmsi.comptes.json), lecture seule
+    ports:
+      - "8443:8443"
+    networks: [interne, exposition]
+
+networks:
+  interne:
+    internal: true                        # moteur ↔ passerelle : aucune route vers l'extérieur
+  exposition: {}                          # port HTTPS publié ; la sortie est bloquée par le pare-feu de l'hôte (annexe E § 6)

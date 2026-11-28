@@ -1,0 +1,61 @@
+{
+  "note": "Questions suggérées par le panneau Assistant selon le module affiché (roadmap §14.5). Elles orientent vers ce que l'assistant sait faire : chacune doit trouver sa réponse dans le corpus (vérifier avec evaluation/evaluer.py).",
+  "modules": {
+    "_defaut": [
+      "Par où commencer une démarche SMSI avec WerbSMSI ?",
+      "Mon entreprise est-elle concernée par NIS2 ?",
+      "Qu'est-ce qu'un événement redouté ?",
+      "Quels sont les thèmes du guide d'hygiène informatique de l'ANSSI ?"
+    ],
+    "Portail": [
+      "Par où commencer une démarche SMSI avec WerbSMSI ?",
+      "D'où viennent les chiffres du tableau de bord GRC ?",
+      "Comment fonctionnent les comptes et la matrice des droits ?"
+    ],
+    "WerbNIS2": [
+      "Mon entreprise est-elle concernée par NIS2 ?",
+      "Comment coter une mesure pendant un audit NIS2 ?",
+      "Quelle est la différence entre une entité essentielle et une entité importante ?",
+      "Quels sont les délais de notification d'un incident sous NIS2 ?"
+    ],
+    "WerbMap": [
+      "WerbSMSI stocke-t-il les mots de passe des équipements ?",
+      "Comment créer un coffre-fort KeePass pour les mots de passe du site ?",
+      "À quoi sert chaque outil de sécurité (pare-feu, EDR, sauvegardes) ?"
+    ],
+    "WerbEBIOS": [
+      "Quels sont les cinq ateliers de la méthode EBIOS Risk Manager ?",
+      "Que faut-il décrire dans le cadrage d'une analyse EBIOS RM ?",
+      "Que contient le plan de traitement du risque ?"
+    ],
+    "WerbPCR": [
+      "Que signifient RTO et RPO ?",
+      "Comment l'ordre de reprise des systèmes est-il déterminé ?"
+    ],
+    "WerbPresta": [
+      "Comment recenser les prestataires d'un site ?",
+      "Que contient le cahier d'exigences cyber d'un prestataire ?"
+    ],
+    "WerbExploitation": [
+      "Quelles données faut-il sauvegarder sur un site industriel ?",
+      "Comment suivre les demandes de flux réseau ?"
+    ],
+    "WerbCartoSI": [
+      "À quoi sert le registre des schémas d'architecture ?",
+      "Quels schémas d'architecture sont attendus ?"
+    ],
+    "WerbIEC62443": [
+      "Que sont les zones et conduits dans l'IEC 62443 ?",
+      "Que demande l'exigence SR 1.1 ?"
+    ],
+    "WerbRGPD": [
+      "Comment déclarer une violation de données ?",
+      "Quelles sont les bases légales d'un traitement ?"
+    ],
+    "WerbVeille": ["Comment mettre en place la veille de sécurité d'un site ?"],
+    "WerbPentest": ["Quelle est la différence entre un scan de vulnérabilités et un test d'intrusion ?"],
+    "WerbAcademie": ["Comment mettre en place l'académie de formation du groupe ?"],
+    "WerbGouvernance": ["Quels sont les rôles de la sécurité et qui fait quoi ?"],
+    "WerbReferentiels": ["Quelles sont les fonctions du NIST Cybersecurity Framework 2.0 ?"]
+  }
+}

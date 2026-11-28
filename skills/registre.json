@@ -1,0 +1,45 @@
+{
+  "note": "Registre des skills (roadmap §13.8) : tenu par outils/skills.py ; ne pas modifier à la main. Une skill n'est chargée que si son statut est « publiee » et son empreinte identique.",
+  "skills": [
+    {
+      "nom": "autoevaluation-nis2",
+      "version": "0.1.0",
+      "statut": "brouillon",
+      "module": "WerbNIS2",
+      "proprietaire": "à désigner (RSSI groupe)",
+      "revue": "2026-11-28",
+      "empreinte": "sha256:ef3ce7748bf1efbbcded02bedd4dbb417d45c4d183bc84327da3efa0d1614c0a",
+      "inscrit_le": "2026-11-28"
+    },
+    {
+      "nom": "declaration-si",
+      "version": "0.1.0",
+      "statut": "brouillon",
+      "module": "WerbMap",
+      "proprietaire": "à désigner (responsable OT ou informatique)",
+      "revue": "2026-11-28",
+      "empreinte": "sha256:9f688e01ccdc966446612a9887865668d4396c853130ddfca806a8d2264a2d09",
+      "inscrit_le": "2026-11-28"
+    },
+    {
+      "nom": "demarrage-smsi",
+      "version": "0.1.0",
+      "statut": "brouillon",
+      "module": "Portail",
+      "proprietaire": "à désigner (RSSI groupe)",
+      "revue": "2026-11-28",
+      "empreinte": "sha256:50c1b4b69de6f3725833ade3ada7b32a854f0b183d07c0401d0b9511b7c71f28",
+      "inscrit_le": "2026-11-28"
+    },
+    {
+      "nom": "priorisation-maj",
+      "version": "0.1.0",
+      "statut": "brouillon",
+      "module": "WerbExploitation",
+      "proprietaire": "à désigner (responsable maintenance)",
+      "revue": "2026-11-28",
+      "empreinte": "sha256:29c516494f0de472d23396fb5ca68908f1278126a57833ff0deeaf128d096040",
+      "inscrit_le": "2026-11-28"
+    }
+  ]
+}

@@ -1,0 +1,103 @@
+{
+  "note": "Schémas des outils au format MCP (name, description, inputSchema, annotations), roadmap §10.3 et §12.6. Bloc x-werbsmsi : métadonnées lues par le harness seul. Aucun outil n'est actif avant la phase 4.",
+  "version": "1.0.0",
+  "outils": [
+    {
+      "name": "lire_synthese_nis2",
+      "description": "Lit la synthèse NIS2 d'un site (objet partagé site:syntheseNis2) : taux de conformité, mesures non évaluées, écarts.",
+      "inputSchema": {
+        "type": "object",
+        "properties": { "site": { "type": "string", "pattern": "^[A-Z0-9_-]{1,40}$", "description": "Code du site" } },
+        "required": ["site"],
+        "additionalProperties": false
+      },
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "openWorldHint": false },
+      "x-werbsmsi": { "actif": false, "phase": 4, "role_min": "lecteur", "parametre_site": "site", "objet": "site:syntheseNis2" }
+    },
+    {
+      "name": "lister_si",
+      "description": "Liste les systèmes d'information d'un site (objet site:si), avec filtre facultatif.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "site": { "type": "string", "pattern": "^[A-Z0-9_-]{1,40}$" },
+          "filtre": { "type": "string", "enum": ["tous", "sans_responsable", "critiques", "exclus"] }
+        },
+        "required": ["site"],
+        "additionalProperties": false
+      },
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "openWorldHint": false },
+      "x-werbsmsi": { "actif": false, "phase": 4, "role_min": "lecteur", "parametre_site": "site", "objet": "site:si" }
+    },
+    {
+      "name": "difficultes_maj",
+      "description": "Liste les actifs d'un site dont la difficulté de mise à jour atteint un niveau minimal (barème N1 à N5).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "site": { "type": "string", "pattern": "^[A-Z0-9_-]{1,40}$" },
+          "niveau_min": { "type": "string", "enum": ["N1", "N2", "N3", "N4", "N5"] }
+        },
+        "required": ["site", "niveau_min"],
+        "additionalProperties": false
+      },
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "openWorldHint": false },
+      "x-werbsmsi": { "actif": false, "phase": 4, "role_min": "lecteur", "parametre_site": "site", "objet": "site:difficultesMaj" }
+    },
+    {
+      "name": "synthese_risques",
+      "description": "Lit la synthèse des risques d'un site (objet site:syntheseRisques) : risques, niveaux, décisions de traitement.",
+      "inputSchema": {
+        "type": "object",
+        "properties": { "site": { "type": "string", "pattern": "^[A-Z0-9_-]{1,40}$" } },
+        "required": ["site"],
+        "additionalProperties": false
+      },
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "openWorldHint": false },
+      "x-werbsmsi": { "actif": false, "phase": 4, "role_min": "lecteur", "parametre_site": "site", "objet": "site:syntheseRisques" }
+    },
+    {
+      "name": "lister_actifs",
+      "description": "Liste ou compte les actifs d'un site (objet site:actifs), filtrés par type ou zone.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "site": { "type": "string", "pattern": "^[A-Z0-9_-]{1,40}$" },
+          "type": { "type": "string", "maxLength": 40, "pattern": "^[\\w éèêàçô'-]*$" },
+          "zone": { "type": "string", "maxLength": 40, "pattern": "^[\\w éèêàçô'-]*$" }
+        },
+        "required": ["site"],
+        "additionalProperties": false
+      },
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "openWorldHint": false },
+      "x-werbsmsi": { "actif": false, "phase": 4, "role_min": "lecteur", "parametre_site": "site", "objet": "site:actifs" }
+    },
+    {
+      "name": "remediations_ouvertes",
+      "description": "Liste les remédiations ouvertes d'un site (objet site:remediations), avec leur échéance.",
+      "inputSchema": {
+        "type": "object",
+        "properties": { "site": { "type": "string", "pattern": "^[A-Z0-9_-]{1,40}$" } },
+        "required": ["site"],
+        "additionalProperties": false
+      },
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "openWorldHint": false },
+      "x-werbsmsi": { "actif": false, "phase": 4, "role_min": "lecteur", "parametre_site": "site", "objet": "site:remediations" }
+    },
+    {
+      "name": "veille_recente",
+      "description": "Liste les alertes de veille d'un site des derniers jours (objet site:veille).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "site": { "type": "string", "pattern": "^[A-Z0-9_-]{1,40}$" },
+          "jours": { "type": "integer", "minimum": 1, "maximum": 90 }
+        },
+        "required": ["site", "jours"],
+        "additionalProperties": false
+      },
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "openWorldHint": false },
+      "x-werbsmsi": { "actif": false, "phase": 4, "role_min": "lecteur", "parametre_site": "site", "objet": "site:veille" }
+    }
+  ]
+}

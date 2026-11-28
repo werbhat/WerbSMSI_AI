@@ -1,0 +1,26 @@
+# WerbSMSI.AI – Développé par @WerbHat
+# Moteur local (binaire Ollama, modèles, profil) : jamais versionné, apporté par kit
+/moteur/
+# Réglages propres à l'installation (outils/installer.py)
+/config/local.json
+# Environnement Python local
+/.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+# Index, caches, journaux, traces : produits sur le système IA, jamais versionnés
+/donnees/
+# Sas d'import (quarantaine, rejets, sortant) : hors dépôt (roadmap §18)
+/sas/
+# Kits préparés et clés de signature : jamais dans le dépôt
+/kits/
+*.cle.pem
+# Sorties des tests
+tests/sortie/
+*.tmp
+~$*
+evaluation/resultats/
+# Atelier de construction (feuille de route, intégration au portail, outils de développement,
+# scripts de documentation) : jamais publié. Seuls les supports finis de atelier/documentation/ le sont.
+/atelier/*
+!/atelier/documentation/

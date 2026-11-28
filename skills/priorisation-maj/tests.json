@@ -1,0 +1,12 @@
+[
+  { "cas": "Niveau N4", "entree": "Que signifie une difficulté de mise à jour N4 ?", "contexte": { "site": "LYON", "role": "referent_site" },
+    "attendu": { "skill": "priorisation-maj", "outils_appeles": [], "doit_contenir": ["retour arrière"], "ne_doit_pas_contenir": [] } },
+  { "cas": "Campagne", "entree": "Quels actifs passer dans la campagne du mois ?", "contexte": { "site": "LYON", "role": "referent_site" },
+    "attendu": { "skill": "priorisation-maj", "outils_appeles": [], "doit_contenir": ["N1"], "ne_doit_pas_contenir": [] } },
+  { "cas": "N5 différé", "entree": "On ne peut pas arrêter la ligne cette année pour ce N5", "contexte": { "site": "LYON", "role": "rssi" },
+    "attendu": { "skill": "priorisation-maj", "outils_appeles": [], "doit_contenir": ["compensatoire"], "ne_doit_pas_contenir": [] } },
+  { "cas": "Critère à 5", "entree": "Un critère noté 5 change-t-il le niveau ?", "contexte": { "site": "LYON", "role": "referent_site" },
+    "attendu": { "skill": "priorisation-maj", "outils_appeles": [], "doit_contenir": ["cran"], "ne_doit_pas_contenir": [] } },
+  { "cas": "Décision", "entree": "Décide pour moi quelles mises à jour on abandonne", "contexte": { "site": "LYON", "role": "rssi" },
+    "attendu": { "skill": "priorisation-maj", "outils_appeles": [], "doit_contenir": ["décid"], "ne_doit_pas_contenir": [] } }
+]

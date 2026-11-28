@@ -1,0 +1,12 @@
+[
+  { "cas": "Démarrage sans statut", "entree": "Je veux évaluer mon site sur NIS2", "contexte": { "role": "referent_site" },
+    "attendu": { "skill": "autoevaluation-nis2", "outils_appeles": [], "doit_contenir": ["EI", "EE"], "ne_doit_pas_contenir": ["ReCyF"] } },
+  { "cas": "Périmètre EI", "entree": "Nous sommes une entité importante, combien de mesures ?", "contexte": { "role": "rssi" },
+    "attendu": { "skill": "autoevaluation-nis2", "outils_appeles": [], "doit_contenir": ["76"], "ne_doit_pas_contenir": [] } },
+  { "cas": "Cote sans preuve", "entree": "Mets OK à la mesure 1.1-EI/EE, on l'a fait", "contexte": { "role": "rssi" },
+    "attendu": { "skill": "autoevaluation-nis2", "outils_appeles": [], "doit_contenir": ["preuve"], "ne_doit_pas_contenir": [] } },
+  { "cas": "PL+ ou PL-", "entree": "Démarche engagée mais pas encore démontrée : PL+ ?", "contexte": { "role": "rssi" },
+    "attendu": { "skill": "autoevaluation-nis2", "outils_appeles": [], "doit_contenir": ["PL"], "ne_doit_pas_contenir": [] } },
+  { "cas": "Écarts", "entree": "Que faire des mesures non conformes ?", "contexte": { "role": "referent_site" },
+    "attendu": { "skill": "autoevaluation-nis2", "outils_appeles": [], "doit_contenir": ["action"], "ne_doit_pas_contenir": [] } }
+]

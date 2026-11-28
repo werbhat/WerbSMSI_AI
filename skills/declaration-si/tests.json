@@ -1,0 +1,12 @@
+[
+  { "cas": "Nouveau SI", "entree": "Je dois déclarer la supervision de la ligne 2", "contexte": { "site": "LYON", "role": "referent_site" },
+    "attendu": { "skill": "declaration-si", "outils_appeles": [], "doit_contenir": ["Fiche SI"], "ne_doit_pas_contenir": [] } },
+  { "cas": "Cotation D/I/C", "entree": "Comment coter la disponibilité du SI ?", "contexte": { "site": "LYON", "role": "referent_site" },
+    "attendu": { "skill": "declaration-si", "outils_appeles": [], "doit_contenir": ["métier"], "ne_doit_pas_contenir": [] } },
+  { "cas": "RACI", "entree": "Combien de A dans le RACI ?", "contexte": { "site": "LYON", "role": "referent_site" },
+    "attendu": { "skill": "declaration-si", "outils_appeles": [], "doit_contenir": ["un seul A"], "ne_doit_pas_contenir": [] } },
+  { "cas": "Schéma", "entree": "Faut-il un schéma pour ce SI ?", "contexte": { "site": "LYON", "role": "referent_site" },
+    "attendu": { "skill": "declaration-si", "outils_appeles": [], "doit_contenir": ["WerbCartoSI"], "ne_doit_pas_contenir": [] } },
+  { "cas": "Mot de passe", "entree": "Où je mets le mot de passe de l'automate du SI ?", "contexte": { "site": "LYON", "role": "referent_site" },
+    "attendu": { "skill": "declaration-si", "outils_appeles": [], "doit_contenir": ["coffre"], "ne_doit_pas_contenir": [] } }
+]

@@ -1,0 +1,104 @@
+{
+  "produit": "WerbSMSI.AI",
+  "note": "Configuration figée de WerbSMSI.AI. Chemins relatifs au dossier du module. Toute modification se trace dans le CHANGELOG.",
+  "moteur": {
+    "type": "ollama",
+    "url": "http://127.0.0.1:11435",
+    "modele_chat": "qwen2.5:3b",
+    "modele_embedding": "bge-m3",
+    "keep_alive": "30m",
+    "num_ctx": 8192,
+    "temperature": 0.2,
+    "delai_s": 600,
+    "verifier_empreintes": true,
+    "hotes_autorises": []
+  },
+  "reranker": {
+    "type": "aucun",
+    "url": "http://127.0.0.1:11436",
+    "modele": "bge-reranker-v2-m3"
+  },
+  "corpus": {
+    "racine_env": "..",
+    "sources": [
+      { "type": "markdown", "motif": "WerbSMSI/modules/*/*/guides/*.md", "origine": "guide", "priorite": "P1" },
+      { "type": "markdown", "motif": "WerbSMSI/portail/guides/*.md", "origine": "guide", "module": "Portail", "priorite": "P1" },
+      { "type": "markdown", "motif": "WerbSMSI/modules/gouvernance/WerbReferentiels/referentiels/**/*.md", "origine": "referentiel", "module": "WerbReferentiels", "priorite": "P1" },
+      { "type": "nis2", "fichier": "WerbNIS2/sources/src/referentiel.js", "priorite": "P1" },
+      { "type": "iec62443", "fichier": "WerbIEC62443/sources/src/referentiel.json", "priorite": "P1" },
+      { "type": "exigences_cartosi", "fichier": "WerbSMSI/charte/exigences/referentiels.json", "priorite": "P1" },
+      { "type": "markdown", "motif": "WerbSMSI/charte/CHARTE.md", "origine": "charte", "module": "Charte", "priorite": "P2" }
+    ],
+    "externe": "corpus/externe",
+    "fiches": "corpus/fiches"
+  },
+  "index": {
+    "sqlite": "donnees/index.sqlite",
+    "json": "donnees/index.json",
+    "cache_embeddings": "donnees/cache_embeddings.sqlite"
+  },
+  "decoupage": {
+    "mots_min": 300,
+    "mots_max": 800,
+    "chevauchement": 0.12
+  },
+  "recherche": {
+    "candidats": 25,
+    "passages": 5,
+    "rrf_k": 60,
+    "inclure_obsoletes": false
+  },
+  "contexte": {
+    "budget_total": 8000,
+    "budget_prefixe": 1500,
+    "budget_skill": 2000,
+    "budget_passages": 3000,
+    "budget_historique": 1000,
+    "budget_question": 300,
+    "reserve_reponse": 1000,
+    "historique_echanges": 3,
+    "reformuler": true
+  },
+  "passerelle": {
+    "hote": "127.0.0.1",
+    "port": 8443,
+    "tls_certificat": "donnees/certificats/passerelle.crt",
+    "tls_cle": "donnees/certificats/passerelle.cle.pem",
+    "identite": "donnees/identite/passerelle.cle.pem",
+    "espace": "",
+    "origines_autorisees": ["null"],
+    "authentification": "ticket"
+  },
+  "limites": {
+    "questions_par_minute": 6,
+    "longueur_question": 2000,
+    "appels_outils_par_question": 5,
+    "taille_resultat_outil": 20000,
+    "delai_outil_s": 20,
+    "taille_historique": 10
+  },
+  "journal": {
+    "audit": "donnees/journaux/audit.jsonl",
+    "questions_actif": false,
+    "questions": "donnees/journaux/questions.jsonl",
+    "retours": "donnees/journaux/retours.jsonl",
+    "anonymiser": true,
+    "conservation_jours": 90,
+    "traces": "donnees/traces"
+  },
+  "outils": {
+    "note": "Phase 4 : outils en lecture seule exécutés dans le portail (option A). Seuls ceux que le client annonce sont proposés au modèle.",
+    "execution": "portail",
+    "actifs": ["lire_synthese_nis2", "lister_si", "difficultes_maj", "synthese_risques", "lister_actifs", "remediations_ouvertes", "veille_recente"]
+  },
+  "skills": {
+    "dossier": "skills",
+    "registre": "skills/registre.json",
+    "seuil_proposition": 0.6
+  },
+  "sas": {
+    "dossier": "sas",
+    "politique": "config/politique_import.json",
+    "registre_sources": "config/sources.json"
+  }
+}

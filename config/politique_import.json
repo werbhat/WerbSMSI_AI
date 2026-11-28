@@ -1,0 +1,20 @@
+{
+  "note": "Politique d'import des sources externes (roadmap §15.3 et §15.5). À valider en phase 0 : classification maximale, formats, clés enrôlées, opérateurs.",
+  "classification_max": "public",
+  "mentions_interdites": [
+    "DIFFUSION RESTREINTE",
+    "DR-SPECIAL FRANCE",
+    "CONFIDENTIEL DEFENSE",
+    "SECRET",
+    "TRES SECRET"
+  ],
+  "formats_acceptes": [".md", ".txt", ".html", ".htm", ".csv", ".json", ".pdf", ".docx", ".odt", ".xlsx", ".ods", ".png", ".jpg", ".jpeg"],
+  "formats_extraits_phase2": [".md", ".txt", ".html", ".htm", ".csv", ".json"],
+  "taille_max_fichier_mo": 50,
+  "taille_max_lot_mo": 500,
+  "fichiers_max_par_lot": 200,
+  "rapport_station_blanche_obligatoire": true,
+  "operateurs": [],
+  "cles_usb_enrolees": [],
+  "validateurs": []
+}
