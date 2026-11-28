@@ -7,6 +7,7 @@ modifier à la main.
 | Support | Pour qui | Contenu | État |
 |---|---|---|---|
 | [Infographie « les briques, la sécurité et leur interaction »](infographie_architecture/Infographie_architecture_WerbSMSI_AI.pdf) (A3 paysage ; [image](infographie_architecture/Infographie_architecture_WerbSMSI_AI.png)) | Tous : direction, RSSI, équipe technique, auditeur | Construction de l'index, entrée d'une source par clé USB, parcours d'une question avec en regard le script de sécurité de chaque étape, contrôles de démarrage, triade dangereuse, emplacement des fichiers, évaluation, menaces et scripts qui les bloquent | ✔ v0.1.0 |
+| [Affiche « WerbSMSI.AI arrive »](infographie_promotion/Affiche_WerbSMSI_AI.pdf) (A3 portrait ; [image](infographie_promotion/Affiche_WerbSMSI_AI.png)) | Utilisateurs, direction, communication interne | Promotion de l'arrivée de l'assistant : quatre promesses (local, sourcé, droits respectés, optionnel), ce qu'il sait faire, chiffres clés, principe de sécurité, mise en service en trois temps | ✔ v0.2.0 |
 
 ## Plan de la documentation complète
 

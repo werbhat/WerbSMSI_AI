@@ -7,7 +7,7 @@ d'environnement WERBSMSI_AI_CONFIG permet d'utiliser un autre fichier (tests,
 système IA cible).
 
 Réglages propres à l'installation (dossier de l'espace, hôte d'écoute…) : config/local.json,
-écrit par outils/installer.py, jamais versionné, fusionné par-dessus la configuration figée
+écrit par outils/install.py, jamais versionné, fusionné par-dessus la configuration figée
 quand celle-ci est le fichier par défaut.
 """
 from __future__ import annotations

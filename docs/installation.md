@@ -11,6 +11,10 @@ d'installation système, pas de droits d'administrateur. Supprimer le dossier ef
 
 ---
 
+> **Assistant de déploiement** : [deploiement.html](../deploiement.html), à la racine du kit, s'ouvre dans Edge sans serveur ni
+> réseau. Il adapte les étapes au scénario (poste seul ou serveur de l'îlot, avec ou sans Internet, Windows ou Linux),
+> produit les commandes avec vos chemins et garde la trace des étapes faites.
+
 ## 1. En bref
 
 ```text
@@ -18,8 +22,8 @@ git clone …/WerbSMSI.git                         ┐ les deux dépôts côte �
 git clone …/WerbSMSI_AI.git                      ┘ dans le même dossier parent
 
 cd WerbSMSI_AI
-installer.cmd --telecharger-moteur --telecharger-modeles      (Windows ; Linux : ./installer.sh …)
-demarrer.cmd
+install.cmd --download-engine --download-models      (Windows ; Linux : ./install.sh …)
+start.cmd
 ```
 
 Puis, dans le portail : *⚙️ Administration › Assistant IA* → coller la clé publique affichée par
@@ -27,12 +31,12 @@ l'installateur → **Tester la passerelle** → **Enregistrer la déclaration**.
 
 | Lanceur (racine du kit) | Rôle |
 |---|---|
-| `installer.cmd` / `installer.sh` | Installation et mise en service, rejouable : ce qui est en place est seulement vérifié |
-| `demarrer.cmd` / `demarrer.sh` | Démarre le moteur et la passerelle (arrière-plan), attend qu'elle soit prête |
-| `arreter.cmd` / `arreter.sh` | Arrête la passerelle et le moteur |
-| `etat.cmd` / `etat.sh` | Ce que verra le portail, et pourquoi |
+| `install.cmd` / `install.sh` | Installation et mise en service, rejouable : ce qui est en place est seulement vérifié |
+| `start.cmd` / `start.sh` | Démarre le moteur et la passerelle (arrière-plan), attend qu'elle soit prête |
+| `stop.cmd` / `stop.sh` | Arrête la passerelle et le moteur |
+| `status.cmd` / `status.sh` | Ce que verra le portail, et pourquoi |
 
-Double-cliquer sur un `.cmd` laisse la fenêtre ouverte à la fin, pour lire le résultat.
+Double-cliquer sur un `.cmd` laisse la fenêtre ouverte à la fin, pour lire le résultat (`--no-pause` pour l'éviter).
 
 ---
 
@@ -59,7 +63,7 @@ L'installateur contrôle ces points lui-même (étape 1) et dit ce qui manque.
 
 ## 3. Ce que fait l'installateur
 
-`installer.cmd` enchaîne huit étapes. Chacune est **rejouable** ; en cas d'arrêt, corriger le point
+`install.cmd` enchaîne huit étapes. Chacune est **rejouable** ; en cas d'arrêt, corriger le point
 signalé ✖ et relancer : les étapes faites ne sont pas refaites.
 
 | Étape | Ce qui est fait | Où |
@@ -69,7 +73,7 @@ signalé ✖ et relancer : les étapes faites ne sont pas refaites.
 | 3. Moteur | Ollama portable (archive officielle, empreinte SHA-256 vérifiée) | `moteur/ollama-<version>/` |
 | 4. Modèles | modèles actifs du registre (`config/modeles.json`), **empreintes contrôlées** | `moteur/modeles/` |
 | 5. Identité | clé d'identité de la passerelle, autorité interne, certificat HTTPS | `donnees/identite/`, `donnees/certificats/` |
-| 6. Espace | dossier de l'espace WerbSMSI (question posée, ou `--espace`) | `config/local.json` |
+| 6. Espace | dossier de l'espace WerbSMSI (question posée, ou `--space`) | `config/local.json` |
 | 7. Index | index de la documentation (≈ 15 min sur processeur la première fois) | `donnees/index.sqlite` |
 | 8. Certificat | approbation de l'autorité interne **sur ce poste**, après confirmation | magasin de certificats de l'utilisateur |
 
@@ -79,18 +83,18 @@ signalé ✖ et relancer : les étapes faites ne sont pas refaites.
 
 | Option | Usage |
 |---|---|
-| `--verifier` | diagnostic seul : ne modifie rien |
-| `--espace <dossier>` | dossier de l'espace (sinon : question, avec les espaces de démonstration détectés) |
-| `--telecharger-moteur` | télécharge Ollama (version qualifiée 0.40.17) depuis son dépôt officiel GitHub |
-| `--archive-moteur <fichier>` | archive Ollama déjà téléchargée (poste sans Internet) |
-| `--telecharger-modeles` | télécharge les modèles actifs depuis le registre officiel d'Ollama |
-| `--modeles <dossier>` | copie les modèles d'un autre moteur (`blobs/` et `manifests/`) |
-| `--paquets <dossier>` | dépendances Python hors ligne |
-| `--sans-index` | reporte la construction de l'index (`python outils/indexer.py` plus tard) |
-| `--approuver-certificat` | approuve l'autorité interne sans poser la question |
-| `--non-interactif` | aucune question (scripts) |
+| `--check` | diagnostic seul : ne modifie rien |
+| `--space <dossier>` | dossier de l'espace (sinon : question, avec les espaces de démonstration détectés) |
+| `--download-engine` | télécharge Ollama (version qualifiée 0.40.17) depuis son dépôt officiel GitHub |
+| `--engine-archive <fichier>` | archive Ollama déjà téléchargée (poste sans Internet) |
+| `--download-models` | télécharge les modèles actifs depuis le registre officiel d'Ollama |
+| `--models <dossier>` | copie les modèles d'un autre moteur (`blobs/` et `manifests/`) |
+| `--packages <dossier>` | dépendances Python hors ligne |
+| `--skip-index` | reporte la construction de l'index (`python outils/indexer.py` plus tard) |
+| `--trust-certificate` | approuve l'autorité interne sans poser la question |
+| `--non-interactive` | aucune question (scripts) |
 
-Sans option `--telecharger-…`, **l'installateur ne télécharge rien**.
+Sans option `--download-…`, **l'installateur ne télécharge rien**.
 
 ### Réglages de l'installation : `config/local.json`
 
@@ -107,22 +111,22 @@ appliqué par-dessus. Exemple, serveur de l'îlot joint par les postes :
 ## 4. Démarrer, arrêter, surveiller
 
 ```text
-demarrer.cmd            moteur + passerelle en arrière-plan ; attend /sante ; dit ce qui manque
-etat.cmd                moteur, passerelle, espace, certificat : ce que verra le portail
-arreter.cmd             tout arrêter (le portail affiche alors « Indisponible » et fonctionne normalement)
+start.cmd                                   moteur + passerelle en arrière-plan ; attend /sante ; dit ce qui manque
+status.cmd                                  moteur, passerelle, espace, certificat : ce que verra le portail
+stop.cmd                                    tout arrêter (le portail affiche « Indisponible » et fonctionne normalement)
 
-python outils/demarrer.py premier-plan     passerelle au premier plan, journal à l'écran (Ctrl+C)
-python outils/demarrer.py redemarrer       après un changement de configuration
-python outils/demarrer.py arreter --garder-moteur
+python outils/service.py foreground         passerelle au premier plan, journal à l'écran (Ctrl+C)
+python outils/service.py restart            après un changement de configuration
+python outils/service.py stop --keep-engine arrête la passerelle, laisse le moteur tourner
 ```
 
 Journal de la passerelle : `donnees/journaux/passerelle.log`. Journal du moteur : `moteur/serve.log`.
 
 **Démarrage automatique** (facultatif, Windows) : créer une tâche planifiée « À l'ouverture de session »
-qui lance `demarrer.cmd --` (l'argument évite la pause finale). Rien n'est installé d'office.
+qui lance `start.cmd --no-pause` (pas d'attente d'une touche à la fin). Rien n'est installé d'office.
 
 **Après une mise à jour de WerbSMSI** (nouveaux guides, référentiels) : `python outils/indexer.py`, puis
-`python outils/demarrer.py redemarrer`.
+`python outils/service.py restart`.
 
 ---
 
@@ -140,7 +144,7 @@ Faire passer le tout par le **sas d'import** (`outils/preparer_kit.py logiciels 
 `outils/sas.py` : voir le README, « Sources externes »), puis sur la cible :
 
 ```text
-installer.cmd --paquets <dossier>\paquets --archive-moteur <dossier>\ollama-windows-amd64.zip --modeles <dossier>\modeles
+install.cmd --packages <dossier>\paquets --engine-archive <dossier>\ollama-windows-amd64.zip --models <dossier>\modeles
 ```
 
 L'installateur contrôle l'empreinte de chaque modèle avec le registre : un modèle modifié est refusé.
@@ -167,29 +171,29 @@ après l'installation, et la clé d'identité (`donnees/identite/`) ne quitte ja
 
 ## 7. Dépannage : ce qu'affiche le portail
 
-`etat.cmd` donne la cause ; le tableau ci-dessous dit quoi faire.
+`status.cmd` donne la cause ; le tableau ci-dessous dit quoi faire.
 
 | Le portail affiche | Cause probable | Que faire |
 |---|---|---|
 | (aucun bouton) | assistant non déclaré, désactivé, ou réservé à d'autres sites | normal sans IA ; sinon *Administration › Assistant IA* |
-| 🤖 Indisponible — passerelle injoignable | passerelle arrêtée | `demarrer.cmd` |
-| 🤖 Indisponible — passerelle injoignable (alors que `etat.cmd` dit « prête ») | autorité interne non approuvée sur **ce** poste : Edge refuse le HTTPS | `installer.cmd` (étape 8) ou `certutil -user -addstore Root …`, puis fermer et rouvrir Edge |
-| 🤖 Indisponible — état dégradé | passerelle démarrée mais refuse de répondre : espace non configuré, moteur arrêté, modèle ou index non conforme, journal altéré | `etat.cmd` liste les alertes ; souvent `installer.cmd` suffit |
+| 🤖 Indisponible — passerelle injoignable | passerelle arrêtée | `start.cmd` |
+| 🤖 Indisponible — passerelle injoignable (alors que `status.cmd` dit « prête ») | autorité interne non approuvée sur **ce** poste : Edge refuse le HTTPS | `install.cmd` (étape 8) ou `certutil -user -addstore Root …`, puis fermer et rouvrir Edge |
+| 🤖 Indisponible — état dégradé | passerelle démarrée mais refuse de répondre : espace non configuré, moteur arrêté, modèle ou index non conforme, journal altéré | `status.cmd` liste les alertes ; souvent `install.cmd` suffit |
 | 🤖 Identité refusée | la clé déclarée n'est pas celle de cette passerelle (kit réinstallé, mauvais serveur) | comparer `python outils/identite.py voir` à la déclaration, et redéclarer si le kit a été réinstallé |
 | Réponses très lentes | processeur seul, premier appel (chargement du modèle) | normal au premier appel ; voir les choix de matériel du [cadrage](cadrage.md) |
 
 | Message de l'installateur | Que faire |
 |---|---|
-| `port 8443 déjà utilisé` | normal si WerbSMSI.AI tourne déjà (`etat.cmd`) ; sinon libérer le port |
+| `port 8443 déjà utilisé` | normal si WerbSMSI.AI tourne déjà (`status.cmd`) ; sinon libérer le port |
 | `empreinte … ≠ registre` | le modèle téléchargé n'est pas celui qualifié ; ne l'inscrire qu'après évaluation (`evaluation/evaluer.py`, puis `outils/modeles.py inscrire`) |
 | `dépôt WerbSMSI absent` | cloner WerbSMSI dans le même dossier parent que WerbSMSI_AI |
-| `installation des dépendances en échec` | réseau ou proxy ; hors ligne : `--paquets` (§5) |
+| `installation des dépendances en échec` | réseau ou proxy ; hors ligne : `--packages` (§5) |
 
 ---
 
 ## 8. Désinstaller
 
-1. `arreter.cmd`.
+1. `stop.cmd`.
 2. Dans le portail, décocher *Assistant activé* et enregistrer : le portail redevient tel qu'il est sans IA.
 3. Retirer l'autorité interne des postes (PowerShell, magasin de l'utilisateur) :
    `Get-ChildItem Cert:\CurrentUser\Root | Where-Object Subject -like "*O=WerbSMSI.AI*" | Remove-Item`.

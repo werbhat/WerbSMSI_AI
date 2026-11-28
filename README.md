@@ -15,7 +15,7 @@
 | 2 – Passerelle | Service HTTP + harness, sas d'import, registre des skills et des modèles : **fait** (hors bac à sable conteneur des PDF) |
 | 3 – Intégration au portail | **Fait** : portail 1.25.0 (3a) puis socle 1.15.0 dans 16 modules (3b) ; IA éteinte par défaut |
 | 4 – Outils en lecture seule | **Fait** (portail 1.26.0) : 7 outils exécutés dans le portail, sites hors droits masqués |
-| Kit d'installation | **Fait** (0.2.0) : `installer.cmd`, `demarrer.cmd`, `arreter.cmd`, `etat.cmd` — [docs/installation.md](docs/installation.md) |
+| Kit d'installation | **Fait** (0.2.0) : `install.cmd`, `start.cmd`, `stop.cmd`, `status.cmd` — [docs/installation.md](docs/installation.md) |
 
 WerbSMSI.AI **lit** les dépôts WerbSMSI (guides, référentiels, charte) pour construire son index ; il n'y écrit jamais.
 
@@ -65,10 +65,11 @@ WerbSMSI_AI/
 ├── skills/                 skills (SKILL.md + tests.json) et registre.json
 ├── corpus/                 fiches « comment faire » (à rédiger) et corpus externe validé
 ├── evaluation/             questions.json (50), attaques.json (30), evaluer.py
-├── outils/                 commandes : installer, demarrer, moteur, indexer, demander, passerelle, identite,
+├── outils/                 commandes : install, service, engine, indexer, demander, passerelle, identite,
 │                           skills, modeles, sas, preparer_kit, journal
-├── installer.cmd / .sh     installation et mise en service (docs/installation.md)
-├── demarrer · arreter · etat (.cmd / .sh)   démarrage quotidien
+├── install.cmd / .sh     installation et mise en service (docs/installation.md)
+├── deploiement.html        assistant de déploiement pas à pas (ouvrir dans Edge)
+├── start · stop · status (.cmd / .sh)   démarrage quotidien
 ├── deploiement/            Dockerfile, docker-compose.yml, notes d'hébergement
 ├── atelier/documentation/  supports finis (infographie d'architecture et de sécurité)
 ├── docs/                   installation.md (prérequis, installation, dépannage), cadrage.md (phase 0)
@@ -84,11 +85,12 @@ WerbSMSI_AI/
 Le dépôt ne contient ni le moteur ni les modèles : l'installateur les récupère (origine officielle,
 empreintes vérifiées) ou les prend sur un support préparé pour un poste sans Internet.
 Prérequis, options, mode hors ligne, déclaration et dépannage : **[docs/installation.md](docs/installation.md)**.
+Pas à pas interactif : ouvrir **[deploiement.html](deploiement.html)** dans Edge (hors ligne) : choix du scénario, commandes prêtes à copier, suivi des étapes.
 
 ```text
 (WerbSMSI et WerbSMSI_AI clonés côte à côte)
-installer.cmd --telecharger-moteur --telecharger-modeles     # Linux : ./installer.sh …
-demarrer.cmd                                                 # etat.cmd, arreter.cmd
+install.cmd --download-engine --download-models     # Linux : ./install.sh …
+start.cmd                                                 # status.cmd, stop.cmd
 ```
 
 Puis *⚙️ Administration › Assistant IA* dans le portail : coller la clé publique affichée, tester, enregistrer.
@@ -98,19 +100,25 @@ Puis *⚙️ Administration › Assistant IA* dans le portail : coller la clé p
 ## Démarrage rapide (poste de développement)
 
 ```bash
-python -m venv .venv
+python -m venv .venv                                         # une fois (ou install.cmd, qui le fait)
 .venv/Scripts/python -m pip install -r requirements.txt     # Linux : .venv/bin/python
 
-python outils/moteur.py demarrer        # Ollama confiné dans moteur/, écoute 127.0.0.1:11435
+# Activer l'environnement du kit dans CHAQUE nouveau terminal : « python » désigne alors .venv
+source .venv/Scripts/activate        # Git Bash   (Linux : source .venv/bin/activate)
+# .venv\Scripts\activate.bat        # Invite de commandes
+# .venv\Scripts\Activate.ps1        # PowerShell
+
+python outils/engine.py start        # Ollama confiné dans moteur/, écoute 127.0.0.1:11435
 python outils/indexer.py                # ≈ 16 min la première fois sur processeur, quelques secondes ensuite
 python outils/demander.py --sources "Que demande la mesure NIS2 1.1-EI/EE ?"
 python outils/demander.py --sans-rag "Qu'est-ce que NIS2 ?"   # comparaison : le modèle seul
 python evaluation/evaluer.py --recherche                     # précision de la recherche (rapide)
 python evaluation/evaluer.py                                 # jeu complet (≈ 20 min sur processeur)
-.venv/Scripts/python -m pytest tests                         # tests automatiques
-python outils/moteur.py arreter
+python -m pytest tests                                       # tests automatiques
+python outils/engine.py stop
 ```
 
+Sans activation, préfixer chaque commande par `.venv/Scripts/python` au lieu de `python`.
 Sans modèle : ajouter `--simule` à `indexer.py`, `demander.py` ou `evaluer.py`.
 
 ### Isolation de l'hôte

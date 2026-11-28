@@ -2,4 +2,4 @@
 # WerbSMSI.AI – Développé par @WerbHat
 set -e
 cd "$(dirname "$0")"
-exec python3 outils/installer.py "$@"
+exec python3 outils/install.py "$@"

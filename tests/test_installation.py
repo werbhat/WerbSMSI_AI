@@ -15,7 +15,7 @@ RACINE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RACINE / "outils"))
 
 import _installation as K  # noqa: E402
-import installer as INST  # noqa: E402
+import install as INST  # noqa: E402
 from werbsmsi_ai import config as C  # noqa: E402
 from werbsmsi_ai.securite import identite as I  # noqa: E402
 
@@ -76,7 +76,7 @@ def test_sante_passerelle_arretee(monkeypatch):
 
 
 def test_controles_signalent_l_espace_manquant(monkeypatch, capsys):
-    import demarrer as D
+    import service as D
     monkeypatch.setattr(K, "passerelle", lambda: {"authentification": "ticket", "espace": ""})
     assert D.controles() is False
     assert "espace WerbSMSI" in capsys.readouterr().out
@@ -87,7 +87,7 @@ def test_processus_inexistant():
 
 
 def test_lanceurs_presents_et_fins_de_ligne():
-    for nom in ("installer", "demarrer", "arreter", "etat"):
+    for nom in ("install", "start", "stop", "status"):
         cmd = (RACINE / f"{nom}.cmd").read_bytes()
         assert b"\r\n" in cmd and b"\n" not in cmd.replace(b"\r\n", b"")      # CRLF strict pour cmd.exe
         assert b"\r" not in (RACINE / f"{nom}.sh").read_bytes()
@@ -95,3 +95,18 @@ def test_lanceurs_presents_et_fins_de_ligne():
 
 def test_tampon_des_dependances_suit_requirements():
     assert INST.empreinte_dependances() == hashlib.sha256((RACINE / "requirements.txt").read_bytes()).hexdigest()
+
+
+def test_page_de_deploiement_coherente_avec_le_kit():
+    """deploiement.html : options citées existantes, version du kit, aucune adresse externe."""
+    import re
+    page = (RACINE / "deploiement.html").read_text(encoding="utf-8")
+    scripts = "".join((RACINE / "outils" / f).read_text(encoding="utf-8") for f in ("install.py", "service.py", "engine.py", "preparer_kit.py"))
+    texte = re.sub(r"<style>.*?</style>", "", page, flags=re.S)          # variables CSS (--fond…) écartées
+    for option in set(re.findall(r"(?<![\w-])--[a-z][a-z-]+", texte)):
+        assert f'"{option}"' in scripts, f"option inconnue dans deploiement.html : {option}"
+    version = re.search(r'VERSION = "([^"]+)"', (RACINE / "sources" / "werbsmsi_ai" / "__init__.py").read_text(encoding="utf-8")).group(1)
+    assert f'<span id="version-kit">{version}</span>' in page
+    for url in re.findall(r"https?://[A-Za-z0-9.-]+(?::[0-9]+)?", page):
+        assert url.startswith(("https://127.0.0.1:8443", "https://werbsmsi-ai.interne:8443")), url
+    assert "default-src 'none'" in page

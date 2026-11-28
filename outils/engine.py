@@ -9,9 +9,9 @@ Isolation de l'hôte :
 - écoute sur 127.0.0.1:11435 uniquement (port distinct du port par défaut) ;
 - pas de fonctions « cloud », pas d'historique.
 
-  python outils/moteur.py demarrer | arreter | etat | tirer <modèle> | liste
+  python outils/engine.py start | stop | status | pull <modèle> | list
 
-Le binaire est installé par outils/installer.py (archive officielle) ; il n'est jamais versionné.
+Le binaire est installé par outils/install.py (archive officielle) ; il n'est jamais versionné.
 """
 from __future__ import annotations
 
@@ -41,7 +41,7 @@ def binaire(obligatoire: bool = True) -> Path | None:
     if not candidats:
         if not obligatoire:
             return None
-        sys.exit(f"Aucun binaire Ollama dans {MOTEUR} (attendu : moteur/ollama-<version>/{nom}) : python outils/installer.py")
+        sys.exit(f"Aucun binaire Ollama dans {MOTEUR} (attendu : moteur/ollama-<version>/{nom}) : python outils/install.py")
     return candidats[-1]
 
 
@@ -116,23 +116,27 @@ def ollama(*args: str) -> int:
     return subprocess.call([str(binaire()), *args], env=environnement())
 
 
-def main(argv: list[str]) -> int:
-    if not argv or argv[0] not in ("demarrer", "arreter", "etat", "tirer", "liste"):
-        print(__doc__)
-        return 2
-    c = argv[0]
-    if c == "demarrer":
+def main(argv: list[str] | None = None) -> int:
+    import argparse
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sp = ap.add_subparsers(dest="commande", required=True, metavar="{start,stop,status,pull,list}")
+    sp.add_parser("start", help="démarre le moteur (arrière-plan)")
+    sp.add_parser("stop", help="arrête le moteur lancé par ce module")
+    sp.add_parser("status", help="état du moteur")
+    p = sp.add_parser("pull", help="télécharge un modèle (zone connectée uniquement)")
+    p.add_argument("modele")
+    sp.add_parser("list", help="modèles présents dans le moteur")
+    a = ap.parse_args(argv)
+    if a.commande == "start":
         return demarrer()
-    if c == "arreter":
+    if a.commande == "stop":
         return arreter()
-    if c == "etat":
+    if a.commande == "status":
         return etat()
-    if c == "liste":
+    if a.commande == "list":
         return ollama("list")
-    if len(argv) < 2:
-        sys.exit("Préciser le modèle à télécharger (zone connectée uniquement).")
-    return ollama("pull", argv[1])
+    return ollama("pull", a.modele)
 
 
 if __name__ == "__main__":
-    sys.exit(main(sys.argv[1:]))
+    sys.exit(main())

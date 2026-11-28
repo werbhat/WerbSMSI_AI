@@ -8,10 +8,11 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), num
 Kit exportable par le dépôt git : le dépôt ne contient ni moteur ni modèles ; des scripts les installent et mettent l'assistant en service.
 
 ### Kit d'installation
-- `outils/installer.py` (`installer.cmd`, `installer.sh`) : huit étapes rejouables — prérequis, environnement Python, moteur Ollama portable (archive officielle, SHA-256 vérifié), modèles (empreintes contrôlées avec le registre), identité et certificats, espace WerbSMSI, index, approbation de l'autorité interne sur le poste (après confirmation). `--verifier` : diagnostic seul. Hors ligne : `--paquets`, `--archive-moteur`, `--modeles`. Aucun téléchargement sans `--telecharger-…`.
-- `outils/demarrer.py` (`demarrer.cmd`, `arreter.cmd`, `etat.cmd` et équivalents `.sh`) : moteur et passerelle en arrière-plan, attente de `/sante`, diagnostic de ce que verra le portail (passerelle arrêtée, certificat refusé, mode dégradé et ses alertes, autorité non approuvée).
+- `outils/install.py` (`install.cmd`, `install.sh`) : huit étapes rejouables — prérequis, environnement Python, moteur Ollama portable (archive officielle, SHA-256 vérifié), modèles (empreintes contrôlées avec le registre), identité et certificats, espace WerbSMSI, index, approbation de l'autorité interne sur le poste (après confirmation). `--check` : diagnostic seul. Hors ligne : `--packages`, `--engine-archive`, `--models`. Aucun téléchargement sans `--download-…`.
+- `outils/service.py` (`start.cmd`, `stop.cmd`, `status.cmd` et équivalents `.sh`) : moteur et passerelle en arrière-plan, attente de `/sante`, diagnostic de ce que verra le portail (passerelle arrêtée, certificat refusé, mode dégradé et ses alertes, autorité non approuvée).
 - `config/local.json` (hors dépôt) : réglages de l'installation (espace, hôte), fusionnés par-dessus la configuration figée.
-- `outils/moteur.py` : pilote du moteur, passé de l'atelier aux outils du kit (`atelier/outils_dev/moteur.py` le relaie).
+- `outils/engine.py` : pilote du moteur, passé de l'atelier aux outils du kit (`atelier/outils_dev/moteur.py` le relaie).
+- `deploiement.html` : assistant de déploiement autonome (hors ligne, aucune requête réseau, CSP stricte) — scénario (poste ou serveur de l'îlot, connecté ou isolé, Windows ou Linux), commandes générées avec les chemins saisis et bouton Copier, ouverture réseau de l'îlot (écoute, DNS, pare-feu), certificats des postes, déclaration, vérification, exploitation, retrait ; suivi des étapes mémorisé dans le navigateur. Test de cohérence avec les options des scripts.
 - `docs/installation.md` : prérequis, installation connectée et hors ligne, démarrage, déclaration dans le portail, dépannage, désinstallation.
 - Tests : `tests/test_installation.py` (réglage local, extraction protégée contre la sortie du dossier, empreinte du certificat, santé, lanceurs).
 

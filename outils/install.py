@@ -2,23 +2,23 @@
 # WerbSMSI.AI – Développé par @WerbHat
 """Assistant d'installation et de mise en service de WerbSMSI.AI (docs/installation.md).
 
-  python outils/installer.py                       installation guidée (pose les questions nécessaires)
-  python outils/installer.py --verifier            diagnostic seul : ne modifie rien
-  installer.cmd  /  ./installer.sh                 mêmes commandes, depuis la racine du kit
+  python outils/install.py                       installation guidée (pose les questions nécessaires)
+  python outils/install.py --check            diagnostic seul : ne modifie rien
+  install.cmd  /  ./install.sh                 mêmes commandes, depuis la racine du kit
 
 Chaque étape est rejouable : ce qui est déjà en place est seulement vérifié.
 
   1. prérequis       Python ≥ 3.11 64 bits, mémoire, disque, ports, dépôt WerbSMSI à côté du kit
-  2. environnement   .venv + dépendances figées (requirements.txt) ; hors ligne : --paquets <dossier>
-  3. moteur          Ollama portable dans moteur/ ; --archive-moteur <zip> (hors ligne) ou --telecharger-moteur
-  4. modèles         modèles actifs du registre ; --modeles <dossier> (hors ligne) ou --telecharger-modeles
+  2. environnement   .venv + dépendances figées (requirements.txt) ; hors ligne : --packages <dossier>
+  3. moteur          Ollama portable dans moteur/ ; --engine-archive <zip> (hors ligne) ou --download-engine
+  4. modèles         modèles actifs du registre ; --models <dossier> (hors ligne) ou --download-models
   5. identité        clé d'identité de la passerelle, autorité interne, certificat HTTPS (donnees/)
-  6. espace          dossier de l'espace WerbSMSI (werbsmsi.comptes.json) : --espace <dossier>
-  7. index           index de la documentation (≈ 15 min sur processeur la première fois) ; --sans-index
-  8. certificat      approbation de l'autorité interne sur ce poste ; --approuver-certificat
+  6. espace          dossier de l'espace WerbSMSI (werbsmsi.comptes.json) : --space <dossier>
+  7. index           index de la documentation (≈ 15 min sur processeur la première fois) ; --skip-index
+  8. certificat      approbation de l'autorité interne sur ce poste ; --trust-certificate
 
-Aucun téléchargement sans --telecharger-… ; aucune modification du magasin de certificats sans
-confirmation (question posée, ou --approuver-certificat).
+Aucun téléchargement sans --download-… ; aucune modification du magasin de certificats sans
+confirmation (question posée, ou --trust-certificate).
 """
 from __future__ import annotations
 
@@ -48,18 +48,20 @@ TAMPON_DEPENDANCES = K.VENV / ".werbsmsi_ai_requirements.sha256"
 
 def options() -> argparse.Namespace:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--verifier", action="store_true", help="diagnostic seul, aucune modification")
-    ap.add_argument("--espace", help="dossier de l'espace WerbSMSI (contient werbsmsi.comptes.json)")
-    ap.add_argument("--paquets", help="dossier de paquets Python (installation hors ligne)")
-    ap.add_argument("--archive-moteur", help="archive officielle d'Ollama déjà téléchargée (hors ligne)")
-    ap.add_argument("--telecharger-moteur", action="store_true", help=f"télécharge Ollama {VERSION_MOTEUR} (zone connectée)")
-    ap.add_argument("--version-moteur", default=VERSION_MOTEUR)
-    ap.add_argument("--modeles", help="dossier de modèles d'un autre moteur (blobs/ et manifests/), hors ligne")
-    ap.add_argument("--telecharger-modeles", action="store_true", help="télécharge les modèles actifs (zone connectée)")
-    ap.add_argument("--sans-index", action="store_true", help="ne construit pas l'index (à faire plus tard)")
-    ap.add_argument("--approuver-certificat", action="store_true", help="approuve l'autorité interne sans question")
-    ap.add_argument("--non-interactif", action="store_true", help="ne pose aucune question")
-    ap.add_argument("--suite", action="store_true", help=argparse.SUPPRESS)   # relance dans .venv
+    ap.add_argument("--check", dest="verifier", action="store_true", help="diagnostic seul, aucune modification")
+    ap.add_argument("--space", dest="espace", metavar="DIR", help="dossier de l'espace WerbSMSI (contient werbsmsi.comptes.json)")
+    ap.add_argument("--packages", dest="paquets", metavar="DIR", help="dossier de paquets Python (installation hors ligne)")
+    ap.add_argument("--engine-archive", dest="archive_moteur", metavar="FILE", help="archive officielle d'Ollama déjà téléchargée (hors ligne)")
+    ap.add_argument("--download-engine", dest="telecharger_moteur", action="store_true", help=f"télécharge Ollama {VERSION_MOTEUR} (zone connectée)")
+    ap.add_argument("--engine-version", dest="version_moteur", metavar="VERSION", default=VERSION_MOTEUR,
+                    help=f"version d'Ollama à télécharger (défaut : {VERSION_MOTEUR}, version qualifiée)")
+    ap.add_argument("--models", dest="modeles", metavar="DIR", help="dossier de modèles d'un autre moteur (blobs/ et manifests/), hors ligne")
+    ap.add_argument("--download-models", dest="telecharger_modeles", action="store_true", help="télécharge les modèles actifs (zone connectée)")
+    ap.add_argument("--skip-index", dest="sans_index", action="store_true", help="ne construit pas l'index (à faire plus tard)")
+    ap.add_argument("--trust-certificate", dest="approuver_certificat", action="store_true", help="approuve l'autorité interne sans question")
+    ap.add_argument("--non-interactive", dest="non_interactif", action="store_true", help="ne pose aucune question")
+    ap.add_argument("--no-pause", action="store_true", help="lanceur install.cmd : ne pas attendre une touche à la fin")
+    ap.add_argument("--continue", dest="suite", action="store_true", help=argparse.SUPPRESS)   # relance dans .venv
     return ap.parse_args()
 
 
@@ -163,7 +165,7 @@ def environnement(a) -> bool:
         cmd[4:4] = ["--no-index", "--find-links", str(Path(a.paquets).resolve())]
     print("  … installation des dépendances figées" + (" (hors ligne)" if a.paquets else ""))
     if subprocess.call(cmd) != 0:
-        K.echec("installation des dépendances en échec (hors ligne : --paquets <dossier>, voir docs/installation.md §5)")
+        K.echec("installation des dépendances en échec (hors ligne : --packages <dossier>, voir docs/installation.md §5)")
         return False
     TAMPON_DEPENDANCES.write_text(empreinte_dependances())
     K.ok("dépendances installées")
@@ -212,7 +214,7 @@ def telecharger_moteur(version: str) -> Path:
 
 def moteur(a) -> bool:
     K.titre("3. Moteur (Ollama portable, confiné dans moteur/)")
-    import moteur as MOT
+    import engine as MOT
     b = MOT.binaire(False)
     if b:
         K.ok(f"binaire présent : {b.relative_to(K.RACINE)}")
@@ -225,7 +227,7 @@ def moteur(a) -> bool:
         if archive is None and a.telecharger_moteur:
             archive = telecharger_moteur(a.version_moteur)
         if archive is None:
-            K.echec("moteur absent : relancer avec --telecharger-moteur (zone connectée) ou --archive-moteur <fichier>")
+            K.echec("moteur absent : relancer avec --download-engine (zone connectée) ou --engine-archive <fichier>")
             print(f"    archive officielle : {DEPOT_MOTEUR}/v{a.version_moteur}/{ARCHIVES_MOTEUR.get(platform.system(), ['?'])[0]}")
             return False
         extraire(archive, K.RACINE / "moteur" / f"ollama-{a.version_moteur}")
@@ -243,13 +245,13 @@ def moteur(a) -> bool:
 # ── 4. modèles ───────────────────────────────────────────────────────────────
 def modeles(a) -> bool:
     K.titre("4. Modèles")
-    import moteur as MOT
+    import engine as MOT
     if not MOT.binaire(False):
         K.echec("moteur absent (étape 3)")
         return False
     if not MOT.version():
         if a.verifier:
-            K.avert("moteur arrêté : modèles non vérifiés (python outils/moteur.py demarrer)")
+            K.avert("moteur arrêté : modèles non vérifiés (python outils/engine.py start)")
             return True
         if MOT.demarrer() != 0:
             K.echec("le moteur ne démarre pas : voir moteur/serve.log")
@@ -272,7 +274,7 @@ def modeles(a) -> bool:
                 MOT.ollama("pull", nom)
             installes = mot.modeles_installes()
         if nom not in installes:
-            K.echec(f"modèle {role} {nom} absent : --telecharger-modeles (zone connectée) ou --modeles <dossier>")
+            K.echec(f"modèle {role} {nom} absent : --download-models (zone connectée) ou --models <dossier>")
             bon = False
         elif attendus.get(nom) and installes[nom] != attendus[nom]:
             K.echec(f"modèle {nom} : empreinte {installes[nom][:19]}… ≠ registre {attendus[nom][:19]}… — la passerelle le refusera."
@@ -327,7 +329,7 @@ def espace(a) -> bool:
         elif rep:
             choix = Path(rep).expanduser().resolve()
     if choix is None:
-        K.echec("espace non configuré : la passerelle refusera de répondre (relancer avec --espace <dossier>)")
+        K.echec("espace non configuré : la passerelle refusera de répondre (relancer avec --space <dossier>)")
         return False
     if not (choix / K.FICHIER_COMPTES).is_file():
         K.echec(f"{choix} ne contient pas {K.FICHIER_COMPTES}")
@@ -399,7 +401,7 @@ def main() -> int:
         if not environnement(a):
             return 1
         if not dans_venv():                      # la suite a besoin des dépendances du kit
-            return subprocess.call([str(K.PY_VENV), str(Path(__file__).resolve()), *sys.argv[1:], "--suite"])
+            return subprocess.call([str(K.PY_VENV), str(Path(__file__).resolve()), *sys.argv[1:], "--continue"])
     sys.path.insert(0, str(K.RACINE / "sources"))
     resultats = {"moteur": moteur(a)}
     resultats["modeles"] = modeles(a) if resultats["moteur"] else False
@@ -413,7 +415,7 @@ def main() -> int:
     if resultats["identite"]:
         declaration()
     if all(resultats.values()):
-        print("\nInstallation terminée. Démarrer l'assistant : demarrer.cmd (Windows) ou ./demarrer.sh,"
+        print("\nInstallation terminée. Démarrer l'assistant : start.cmd (Windows) ou ./start.sh,"
               " puis dans le portail : Tester la passerelle → Enregistrer la déclaration.")
         return 0
     print("\nInstallation incomplète : corriger les points ✖ ci-dessus puis relancer l'installateur (les étapes faites sont conservées).")

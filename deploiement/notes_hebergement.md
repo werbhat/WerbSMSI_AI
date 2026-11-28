@@ -14,7 +14,7 @@
 | Modèles | `qwen2.5:3b` (chat, développement seulement), `bge-m3` (embedding, dimension 1024) |
 | Mesures | ≈ 15 tokens/s en génération ; lecture du prompt ≈ 100–175 tokens/s ; indexation complète ≈ 16 min (726 passages) |
 
-Démarrer / arrêter : `python outils/moteur.py demarrer | arreter | etat`.
+Démarrer / arrêter : `python outils/engine.py start | stop | status`.
 
 ## Système IA cible
 

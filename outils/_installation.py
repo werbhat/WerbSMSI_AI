@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # WerbSMSI.AI – Développé par @WerbHat
-"""Fonctions communes à outils/installer.py et outils/demarrer.py (bibliothèque standard seulement).
+"""Fonctions communes à outils/install.py et outils/service.py (bibliothèque standard seulement).
 
 Ce module ne dépend d'aucun paquet installé : l'installateur l'utilise avant même que
 l'environnement Python du kit (.venv) existe.
@@ -72,7 +72,7 @@ def lire_local() -> dict:
 
 def ecrire_local(ajout: dict) -> None:
     d = fusionner(lire_local(), ajout)
-    d.setdefault("note", "Réglages propres à cette installation (outils/installer.py). Jamais versionné.")
+    d.setdefault("note", "Réglages propres à cette installation (outils/install.py). Jamais versionné.")
     LOCAL.write_bytes((json.dumps(d, ensure_ascii=False, indent=2) + "\n").encode("utf-8"))
 
 

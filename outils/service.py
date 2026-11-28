@@ -1,12 +1,13 @@
 # -*- coding: utf-8 -*-
 # WerbSMSI.AI – Développé par @WerbHat
-"""Démarrage, arrêt et état de WerbSMSI.AI (moteur + passerelle), après outils/installer.py.
+"""Démarrage, arrêt et état de WerbSMSI.AI (moteur + passerelle), après outils/install.py.
 
-  python outils/demarrer.py [demarrer]       contrôles, moteur, passerelle en arrière-plan, attente de /sante
-  python outils/demarrer.py premier-plan     idem, passerelle au premier plan (journal à l'écran, Ctrl+C pour arrêter)
-  python outils/demarrer.py arreter [--garder-moteur]
-  python outils/demarrer.py etat             ce que verra le portail, et pourquoi
-  demarrer.cmd / arreter.cmd / etat.cmd      mêmes commandes depuis la racine du kit (Windows)
+  python outils/service.py start                  contrôles, moteur, passerelle en arrière-plan, attente de /sante
+  python outils/service.py foreground             idem, passerelle au premier plan (journal à l'écran, Ctrl+C)
+  python outils/service.py stop [--keep-engine]   arrête la passerelle (et le moteur, sauf --keep-engine)
+  python outils/service.py status                 ce que verra le portail, et pourquoi
+  python outils/service.py restart                après un changement de configuration
+  start.cmd / stop.cmd / status.cmd               mêmes commandes depuis la racine du kit (Windows)
 
 Journal de la passerelle : donnees/journaux/passerelle.log.
 """
@@ -20,7 +21,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import _installation as K  # noqa: E402
-import moteur as MOT  # noqa: E402
+import engine as MOT  # noqa: E402
 
 PASSERELLE = K.RACINE / "outils" / "passerelle.py"
 CAUSES = {
@@ -55,7 +56,7 @@ def controles() -> bool:
     for m in manque:
         K.echec(f"manquant : {m}")
     if manque:
-        print("  → lancer l'installateur : installer.cmd  (ou python outils/installer.py)")
+        print("  → lancer l'installateur : install.cmd  (ou python outils/install.py)")
     return not manque
 
 
@@ -110,7 +111,7 @@ def bilan(etat_: str, detail: dict) -> int:
     approuve = K.certificat_approuve(K.fichiers_tls()["ac"])
     if approuve is False:
         K.echec("autorité interne non approuvée sur ce poste : Edge refusera la connexion (« Indisponible »)")
-        print(f"      certutil -user -addstore Root \"{K.fichiers_tls()['ac']}\"   (ou : installer.cmd)")
+        print(f"      certutil -user -addstore Root \"{K.fichiers_tls()['ac']}\"   (ou : install.cmd)")
     elif approuve:
         K.ok("autorité interne approuvée sur ce poste")
     if etat_ == "ok" and approuve is not False:
@@ -144,17 +145,24 @@ def etat() -> int:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("commande", nargs="?", default="demarrer", choices=["demarrer", "premier-plan", "arreter", "etat", "redemarrer"])
-    ap.add_argument("--garder-moteur", action="store_true", help="arrêt : laisse le moteur tourner")
+    commun = argparse.ArgumentParser(add_help=False)
+    commun.add_argument("--no-pause", action="store_true", help="lanceurs .cmd : ne pas attendre une touche à la fin")
+    sp = ap.add_subparsers(dest="commande", required=True, metavar="{start,foreground,stop,status,restart}")
+    sp.add_parser("start", parents=[commun], help="moteur et passerelle en arrière-plan, attente de /sante")
+    sp.add_parser("foreground", parents=[commun], help="passerelle au premier plan, journal à l'écran (Ctrl+C)")
+    p = sp.add_parser("stop", parents=[commun], help="arrête la passerelle et le moteur")
+    p.add_argument("--keep-engine", dest="garder_moteur", action="store_true", help="laisse le moteur tourner")
+    sp.add_parser("status", parents=[commun], help="ce que verra le portail, et pourquoi")
+    sp.add_parser("restart", parents=[commun], help="redémarre la passerelle (après un changement de configuration)")
     a = ap.parse_args()
-    if a.commande == "arreter":
+    if a.commande == "stop":
         return arreter(a.garder_moteur)
-    if a.commande == "etat":
+    if a.commande == "status":
         return etat()
-    if a.commande == "redemarrer":
+    if a.commande == "restart":
         arreter(garder_moteur=True)
         time.sleep(1)
-    return demarrer(premier_plan=a.commande == "premier-plan")
+    return demarrer(premier_plan=a.commande == "foreground")
 
 
 if __name__ == "__main__":
