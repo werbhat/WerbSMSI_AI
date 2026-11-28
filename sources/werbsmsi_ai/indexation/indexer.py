@@ -168,6 +168,9 @@ def indexer(cfg, moteur: Moteur, *, formats=("sqlite", "json"), journal=print) -
     d = cfg.section("decoupage")
     passages = decouper(sections + externes, d.get("mots_min", 300), d.get("mots_max", 800), d.get("chevauchement", 0.12))
     journal(f"Corpus : {len(sections)} sections internes, {len(externes)} externes → {len(passages)} passages.")
+    from .extraire import AVERTISSEMENTS
+    for avert in dict.fromkeys(AVERTISSEMENTS):
+        journal(f"⚠ {avert}")
     m = cfg.section("moteur")
     modele = m.get("modele_embedding", "")
     if moteur.nom == "simule":

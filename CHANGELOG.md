@@ -13,6 +13,7 @@ Kit exportable par le dépôt git : le dépôt ne contient ni moteur ni modèles
 - `config/local.json` (hors dépôt) : réglages de l'installation (espace, hôte), fusionnés par-dessus la configuration figée.
 - `outils/engine.py` : pilote du moteur, passé de l'atelier aux outils du kit (`atelier/outils_dev/moteur.py` le relaie).
 - `deploiement.html` : assistant de déploiement autonome (hors ligne, aucune requête réseau, CSP stricte) — scénario (poste ou serveur de l'îlot, connecté ou isolé, Windows ou Linux), commandes générées avec les chemins saisis et bouton Copier, ouverture réseau de l'îlot (écoute, DNS, pare-feu), certificats des postes, déclaration, vérification, exploitation, retrait ; suivi des étapes mémorisé dans le navigateur. Test de cohérence avec les options des scripts.
+- Corpus : fonctionne avec un simple clone de WerbSMSI (sans les dépôts de développement des modules ni `charte/`) : NIS2 et IEC 62443 sont lus dans les modules publiés (`secours`), les sources absentes (exigences CartoSI, charte) sont ignorées avec un avertissement à l'indexation. L'installateur ne cherche plus `charte/` pour reconnaître WerbSMSI.
 - `docs/installation.md` : prérequis, installation connectée et hors ligne, démarrage, déclaration dans le portail, dépannage, désinstallation.
 - Tests : `tests/test_installation.py` (réglage local, extraction protégée contre la sortie du dossier, empreinte du certificat, santé, lanceurs).
 

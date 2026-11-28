@@ -51,7 +51,7 @@ Double-cliquer sur un `.cmd` laisse la fenêtre ouverte à la fin, pour lire le 
 | Processeur graphique | aucun | — | fonctionne sur processeur seul (réponses plus lentes) |
 | Ports locaux | 8443 et 11435 libres | — | passerelle HTTPS et moteur (127.0.0.1 seulement) |
 | Navigateur | Microsoft Edge | — | celui du portail WerbSMSI |
-| WerbSMSI | cloné **à côté** du kit | — | l'index est construit à partir de ses guides et référentiels (lecture seule) |
+| WerbSMSI | cloné **à côté** du kit | — | l'index est construit à partir de ses guides et référentiels (lecture seule). Un simple clone suffit ; la charte et les exigences CartoSI, non publiées, sont ignorées (avertissement) |
 | Espace WerbSMSI | dossier contenant `werbsmsi.comptes.json` | — | la passerelle y relit les comptes et les droits à chaque question |
 
 L'installateur contrôle ces points lui-même (étape 1) et dit ce qui manque.

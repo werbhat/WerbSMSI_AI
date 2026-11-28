@@ -110,3 +110,15 @@ def test_page_de_deploiement_coherente_avec_le_kit():
     for url in re.findall(r"https?://[A-Za-z0-9.-]+(?::[0-9]+)?", page):
         assert url.startswith(("https://127.0.0.1:8443", "https://werbsmsi-ai.interne:8443")), url
     assert "default-src 'none'" in page
+
+
+def test_source_absente_ignoree_et_secours_depuis_le_module_publie(tmp_path):
+    from werbsmsi_ai.indexation import extraire as E
+    html = tmp_path / "WerbSMSI/modules/conformite/WerbIEC62443/application/WerbIEC62443.html"
+    html.parent.mkdir(parents=True)
+    html.write_text('<script>window.SEED={"fr":{"1":"FR1"},"referentiel":[{"id":"SR 1.1","fr":1,"titre":"T","texte":"x"}]}</script>', encoding="utf-8")
+    E.AVERTISSEMENTS.clear()
+    s = E.extraire_iec62443(tmp_path, "WerbIEC62443/sources/src/referentiel.json", secours="WerbSMSI/modules/conformite/WerbIEC62443/application/WerbIEC62443.html")
+    assert [x.mesure for x in s] == ["SR 1.1"]
+    assert E.extraire_exigences_cartosi(tmp_path, "WerbSMSI/charte/exigences/referentiels.json") == []
+    assert any("lue dans le module publié" in a for a in E.AVERTISSEMENTS) and any("ignorée" in a for a in E.AVERTISSEMENTS)

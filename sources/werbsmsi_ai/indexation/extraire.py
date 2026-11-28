@@ -191,9 +191,25 @@ def _objets_js(texte: str) -> dict:
     return res
 
 
-def extraire_nis2(racine_env: Path, fichier: str, priorite: str = "P1") -> list[Section]:
-    p = racine_env / fichier
-    o = _objets_js(p.read_text(encoding="utf-8"))
+AVERTISSEMENTS: list[str] = []          # sources absentes ou lues en secours (affichées par l'indexeur)
+
+
+def _lire_source(racine_env: Path, fichier: str, secours: str = "") -> tuple[str, str] | None:
+    """Texte de `fichier`, sinon du fichier de secours (module publié dans WerbSMSI), sinon None avec avertissement."""
+    for rel, note in ((fichier, ""), (secours, " (lue dans le module publié)")):
+        if rel and (racine_env / rel).is_file():
+            if note:
+                AVERTISSEMENTS.append(f"{fichier} absent : {rel}{note}")
+            return (racine_env / rel).read_text(encoding="utf-8"), rel
+    AVERTISSEMENTS.append(f"source absente, ignorée : {fichier}")
+    return None
+
+
+def extraire_nis2(racine_env: Path, fichier: str, priorite: str = "P1", secours: str = "") -> list[Section]:
+    lu = _lire_source(racine_env, fichier, secours)
+    if lu is None:
+        return []
+    o = _objets_js(lu[0])
     ref, regles, themes = o.get("NIS2_REFERENTIEL", {}), o.get("NIS2_REGLES", []), o.get("NIS2_THEMES", [])
     version = ref.get("version", "")
     objectifs = {r["n"]: r for r in regles}
@@ -227,8 +243,15 @@ def extraire_nis2(racine_env: Path, fichier: str, priorite: str = "P1") -> list[
 
 # --------------------------------------------------------------------------- IEC 62443-3-3
 
-def extraire_iec62443(racine_env: Path, fichier: str, priorite: str = "P1") -> list[Section]:
-    d = json.loads((racine_env / fichier).read_text(encoding="utf-8"))
+def extraire_iec62443(racine_env: Path, fichier: str, priorite: str = "P1", secours: str = "") -> list[Section]:
+    lu = _lire_source(racine_env, fichier, secours)
+    if lu is None:
+        return []
+    if lu[1].endswith(".html"):             # module publié : données dans `window.SEED={…}`
+        m = re.search(r"window\.SEED\s*=\s*", lu[0])
+        d = json.JSONDecoder().raw_decode(lu[0][m.end():])[0] if m else {}
+    else:
+        d = json.loads(lu[0])
     fr = d.get("fr", {})
     rel = Path(fichier).as_posix()
     res = []
@@ -253,7 +276,10 @@ def extraire_iec62443(racine_env: Path, fichier: str, priorite: str = "P1") -> l
 # --------------------------------------------------------------------------- Exigences WerbCartoSI (EX-…)
 
 def extraire_exigences_cartosi(racine_env: Path, fichier: str, priorite: str = "P1") -> list[Section]:
-    d = json.loads((racine_env / fichier).read_text(encoding="utf-8"))
+    lu = _lire_source(racine_env, fichier)
+    if lu is None:
+        return []
+    d = json.loads(lu[0])
     ref = (d.get("referentiels") or {}).get("werbcartosi-ex") or {}
     rel = Path(fichier).as_posix()
     res = []
@@ -279,9 +305,9 @@ def extraire_corpus(cfg) -> list[Section]:
             sections += extraire_markdown(racine_env, s["motif"], origine=s.get("origine", "guide"),
                                           module=s.get("module", ""), priorite=prio)
         elif t == "nis2":
-            sections += extraire_nis2(racine_env, s["fichier"], prio)
+            sections += extraire_nis2(racine_env, s["fichier"], prio, s.get("secours", ""))
         elif t == "iec62443":
-            sections += extraire_iec62443(racine_env, s["fichier"], prio)
+            sections += extraire_iec62443(racine_env, s["fichier"], prio, s.get("secours", ""))
         elif t == "exigences_cartosi":
             sections += extraire_exigences_cartosi(racine_env, s["fichier"], prio)
         else:

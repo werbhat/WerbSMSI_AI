@@ -126,7 +126,7 @@ def prerequis(a) -> bool:
         else:
             K.ok(f"port {port} ({role}) libre")
     racine_env = K.chemin(K.config().get("corpus", {}).get("racine_env", ".."))
-    if (racine_env / "WerbSMSI" / "charte").is_dir():
+    if (racine_env / "WerbSMSI" / "portail" / "guides").is_dir() or (racine_env / "WerbSMSI" / "modules").is_dir():
         K.ok(f"dépôt WerbSMSI trouvé à côté du kit ({racine_env / 'WerbSMSI'}) : source de l'index")
     else:
         K.avert(f"dépôt WerbSMSI absent de {racine_env} : cloner WerbSMSI À CÔTÉ de WerbSMSI_AI, sinon l'index sera vide")
