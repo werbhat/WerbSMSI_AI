@@ -87,7 +87,7 @@ def test_processus_inexistant():
 
 
 def test_lanceurs_presents_et_fins_de_ligne():
-    for nom in ("install", "start", "stop", "status"):
+    for nom in ("install", "start", "stop", "status", "deploy"):
         cmd = (RACINE / f"{nom}.cmd").read_bytes()
         assert b"\r\n" in cmd and b"\n" not in cmd.replace(b"\r\n", b"")      # CRLF strict pour cmd.exe
         assert b"\r" not in (RACINE / f"{nom}.sh").read_bytes()
@@ -122,3 +122,97 @@ def test_source_absente_ignoree_et_secours_depuis_le_module_publie(tmp_path):
     assert [x.mesure for x in s] == ["SR 1.1"]
     assert E.extraire_exigences_cartosi(tmp_path, "WerbSMSI/charte/exigences/referentiels.json") == []
     assert any("lue dans le module publié" in a for a in E.AVERTISSEMENTS) and any("ignorée" in a for a in E.AVERTISSEMENTS)
+
+
+def test_espace_trouve_dans_un_sous_dossier(tmp_path, monkeypatch):
+    (tmp_path / "SMSI_X").mkdir()
+    (tmp_path / "SMSI_X" / K.FICHIER_COMPTES).write_text("{}", encoding="utf-8")
+    monkeypatch.setattr(K, "LOCAL", tmp_path / "local.json")
+    monkeypatch.setattr(K, "passerelle", lambda: {})
+    a = type("A", (), {"espace": str(tmp_path), "verifier": False, "non_interactif": True})()
+    assert INST.espace(a) is True
+    assert json.loads((tmp_path / "local.json").read_text(encoding="utf-8"))["passerelle"]["espace"] == str(tmp_path / "SMSI_X")
+
+
+# ── lanceur local de l'assistant de déploiement (outils/deploy_ui.py) ───────────────────────────────────────────────
+@pytest.fixture
+def lanceur():
+    import http.client
+    import threading
+    import deploy_ui as D
+    etat = D.Lanceur(0)
+    srv = D.ThreadingHTTPServer(("127.0.0.1", 0), D.fabriquer(etat))
+    etat.port, etat.serveur = srv.server_address[1], srv
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+
+    def appel(chemin, methode="GET", corps=None, host=None, jeton=None, origine=None):
+        c = http.client.HTTPConnection("127.0.0.1", etat.port, timeout=10)
+        h = {"Host": host or f"127.0.0.1:{etat.port}"}
+        if jeton is not None:
+            h["X-Token"] = jeton
+        if origine:
+            h["Origin"] = origine
+        if corps is not None:
+            h["Content-Type"] = "application/json"
+        c.request(methode, chemin, body=json.dumps(corps) if corps is not None else None, headers=h)
+        r = c.getresponse()
+        res = r.status, r.read().decode("utf-8")
+        c.close()
+        return res
+    yield etat, appel
+    srv.shutdown()
+    srv.server_close()
+
+
+def test_lanceur_refuse_sans_jeton_mauvais_hote_ou_mauvaise_origine(lanceur):
+    etat, appel = lanceur
+    assert appel("/")[0] == 403                                                           # page sans jeton
+    assert appel(f"/?t={etat.jeton}", host="evil.example")[0] == 403                      # DNS rebinding
+    assert appel("/api/run", "POST", {"action": "status"})[0] == 401                      # appel sans jeton
+    assert appel("/api/run", "POST", {"action": "status"}, jeton="faux")[0] == 401
+    assert appel("/api/run", "POST", {"action": "status"}, jeton=etat.jeton, origine="http://evil.example")[0] == 403
+
+
+def test_lanceur_sert_la_page_avec_le_jeton_et_rien_d_autre(lanceur):
+    etat, appel = lanceur
+    code, corps = appel(f"/?t={etat.jeton}")
+    assert code == 200 and f'name="deploy-token" content="{etat.jeton}"' in corps
+    assert appel(f"/outils/install.py?t={etat.jeton}")[0] == 404                           # aucun autre fichier servi
+
+
+def test_lanceur_liste_blanche_et_parametres_valides(lanceur, tmp_path):
+    etat, appel = lanceur
+    for action, params in (("format_c", {}), ("install", {}), ("install", {"space": str(tmp_path / "absent")}),
+                           ("install", {"space": str(tmp_path), "mode": "horsligne", "support": str(tmp_path)})):
+        code, corps = appel("/api/run", "POST", {"action": action, "params": params}, jeton=etat.jeton)
+        assert code == 422, (action, corps)
+    import deploy_ui as D
+    cmds = D.commandes("install", {"space": str(tmp_path), "mode": "connecte", "trust": True})
+    assert cmds[0][-1] == "--trust-certificate" and "--non-interactive" in cmds[0] and str(tmp_path) in cmds[0]
+    assert all(isinstance(a, str) for c in cmds for a in c)                                # liste d'arguments, jamais une chaîne de shell
+
+
+def test_lanceur_execute_une_action_et_rend_la_sortie(lanceur, monkeypatch):
+    import time
+    import deploy_ui as D
+    etat, appel = lanceur
+    monkeypatch.setattr(D, "commandes", lambda action, p: [[sys.executable, "-c", "print('bonjour ✔')"]])
+    code, corps = appel("/api/run", "POST", {"action": "status"}, jeton=etat.jeton)
+    assert code == 200
+    job = json.loads(corps)["id"]
+    for _ in range(50):
+        code, corps = appel(f"/api/job/{job}?from=0", jeton=etat.jeton)
+        r = json.loads(corps)
+        if r["fini"]:
+            break
+        time.sleep(0.1)
+    assert r["fini"] and r["code"] == 0 and any("bonjour ✔" in l for l in r["lignes"])
+    assert appel("/api/job/inconnu", jeton=etat.jeton)[0] == 404
+
+
+def test_page_commandes_windows_avec_le_prefixe_powershell():
+    page = (RACINE / "deploiement.html").read_text(encoding="utf-8")
+    deux = chr(92) * 2                                       # la page contient .\install.cmd (échappement JavaScript)
+    for nom in ("install", "start", "stop", "status"):
+        assert 'win ? ".' + deux + nom + '.cmd"' in page, nom
+    assert (RACINE / "outils" / "deploy_ui.py").is_file() and b"\r\n" in (RACINE / "deploy.cmd").read_bytes()

@@ -50,7 +50,7 @@ def controles() -> bool:
         manque.append("identité et certificats (donnees/)")
     esp = K.passerelle().get("espace", "")
     if K.passerelle().get("authentification", "ticket") == "ticket" and not (esp and (K.chemin(esp) / K.FICHIER_COMPTES).is_file()):
-        manque.append("espace WerbSMSI (passerelle.espace)")
+        manque.append("espace WerbSMSI (passerelle.espace) : install.cmd --space \"<dossier qui contient werbsmsi.comptes.json>\"")
     if not K.chemin(K.config().get("index", {}).get("sqlite", "donnees/index.sqlite")).is_file():
         manque.append("index de la documentation")
     for m in manque:

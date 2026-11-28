@@ -24,10 +24,8 @@
       { "type": "markdown", "motif": "WerbSMSI/modules/*/*/guides/*.md", "origine": "guide", "priorite": "P1" },
       { "type": "markdown", "motif": "WerbSMSI/portail/guides/*.md", "origine": "guide", "module": "Portail", "priorite": "P1" },
       { "type": "markdown", "motif": "WerbSMSI/modules/gouvernance/WerbReferentiels/referentiels/**/*.md", "origine": "referentiel", "module": "WerbReferentiels", "priorite": "P1" },
-      { "type": "nis2", "fichier": "WerbNIS2/sources/src/referentiel.js", "secours": "WerbSMSI/modules/conformite/WerbNIS2/application/WerbNIS2.html", "priorite": "P1" },
-      { "type": "iec62443", "fichier": "WerbIEC62443/sources/src/referentiel.json", "secours": "WerbSMSI/modules/conformite/WerbIEC62443/application/WerbIEC62443.html", "priorite": "P1" },
-      { "type": "exigences_cartosi", "fichier": "WerbSMSI/charte/exigences/referentiels.json", "priorite": "P1" },
-      { "type": "markdown", "motif": "WerbSMSI/charte/CHARTE.md", "origine": "charte", "module": "Charte", "priorite": "P2" }
+      { "type": "nis2", "fichier": "WerbSMSI/modules/conformite/WerbNIS2/application/WerbNIS2.html", "priorite": "P1" },
+      { "type": "iec62443", "fichier": "WerbSMSI/modules/conformite/WerbIEC62443/application/WerbIEC62443.html", "priorite": "P1" }
     ],
     "externe": "corpus/externe",
     "fiches": "corpus/fiches"

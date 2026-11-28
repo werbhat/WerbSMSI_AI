@@ -4,7 +4,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="deploy-token" content="">
 <title>Déployer WerbSMSI.AI</title>
 <style>
 :root {
@@ -116,6 +117,14 @@ th { color: var(--doux); font-weight: 600; font-size: 13px; text-transform: uppe
 .schema .boite { border: 1px solid var(--trait); background: var(--fond); border-radius: 10px; padding: 8px 12px; font-size: 14px }
 .schema .boite b { display: block }
 .schema .fleche { color: var(--accent); font-weight: 700 }
+.mode { font-weight: 600 }
+.mode.on { background: rgba(72,197,140,.18); border-color: rgba(72,197,140,.6) }
+.lancer { position: absolute; top: 8px; right: 78px; border: 1px solid var(--ok); background: var(--ok); color: #fff; border-radius: 7px; padding: 3px 12px; font-size: 12.5px; font-weight: 600 }
+.lancer:disabled { opacity: .55; cursor: progress }
+.sortie { margin: -4px 0 12px; background: #04081a; color: #cfd9ff; border-radius: 0 0 10px 10px; padding: 10px 14px; font: 13px/1.5 "Cascadia Code", Consolas, monospace; white-space: pre-wrap; word-break: break-word; max-height: 340px; overflow: auto; border: 1px solid #1d2a5c }
+.sortie .ok { color: #5fd6a0 } .sortie .ko { color: #ff8a80 } .sortie .av { color: #ffd37a } .sortie .cmd-l { color: #8ea0d8 }
+.sortie .fin { display: block; margin-top: 6px; font-weight: 700 }
+.case-trust { margin-top: 10px; display: flex; gap: 8px; align-items: center }
 footer { color: var(--doux); font-size: 13px; text-align: center; padding: 10px 16px 30px }
 @media print {
   nav.sommaire, .copier, .boutons-nav, label.coche { display: none !important }
@@ -132,8 +141,10 @@ footer { color: var(--doux); font-size: 13px; text-align: center; padding: 10px 
         <p>Assistant de déploiement pas à pas — kit <span id="version-kit">0.2.0</span> · compatible WerbSMSI 3.0</p></div>
     </div>
     <div class="rappel">WerbSMSI fonctionne <b>complet sans ce kit</b>. Installer WerbSMSI.AI ajoute l'assistant au portail ;
-      l'arrêter ou le retirer rend le portail exactement tel qu'il est sans IA. Cette page ne fait <b>aucune requête réseau</b> :
-      elle prépare les commandes, c'est vous qui les lancez.</div>
+      l'arrêter ou le retirer rend le portail exactement tel qu'il est sans IA. Ouverte seule, cette page ne fait <b>aucune requête réseau</b> :
+      elle prépare les commandes à copier. Lancée par <code>deploy.cmd</code>, elle commande en plus un petit lanceur <b>local à ce poste</b>
+      (boutons ▶ Lancer).</div>
+    <div class="rappel mode" id="mode"></div>
   </div>
 </header>
 
@@ -145,6 +156,7 @@ footer { color: var(--doux); font-size: 13px; text-align: center; padding: 10px 
     <div class="boutons-nav">
       <button class="bouton-discret" id="tout-effacer" type="button">Recommencer</button>
       <button class="bouton-discret" id="imprimer" type="button">Imprimer</button>
+      <button class="bouton-discret" id="quitter" type="button" hidden>Quitter le lanceur</button>
     </div>
   </nav>
 
@@ -204,7 +216,7 @@ footer { color: var(--doux); font-size: 13px; text-align: center; padding: 10px 
         <tr><td>Postes utilisateurs</td><td>Microsoft Edge</td><td>le navigateur du portail WerbSMSI</td></tr>
       </table></div>
       <p>Diagnostic automatique, sans rien modifier :</p>
-      <pre class="cmd" data-tpl="{install} --check"></pre>
+      <pre class="cmd" data-action="check" data-tpl="{install} --check"></pre>
       <div class="note info" data-si="windows"><b>Dossier synchronisé ?</b> Si le kit est dans Synology Drive ou OneDrive, exclure <code>moteur\</code> et <code>donnees\</code> de la synchronisation (≈ 3 Go).</div>
     </section>
 
@@ -225,7 +237,8 @@ footer { color: var(--doux); font-size: 13px; text-align: center; padding: 10px 
     <section class="carte etape" id="e-installer" data-titre="Installer">
       <div class="entete-etape"><div class="num"></div><h2>Installer et mettre en service</h2><label class="coche"><input type="checkbox"> Fait</label></div>
       <p>Depuis le dossier du kit, sur <span data-si="poste">le poste</span><span data-si="ilot">le serveur</span> :</p>
-      <pre class="cmd" data-tpl="{commande_installation}" data-lieu="Système IA · dossier WerbSMSI_AI"></pre>
+      <label class="case-trust" data-si="windows"><input type="checkbox" id="trust" checked> Approuver aussi le certificat de l'assistant sur ce poste (Windows demandera une confirmation)</label>
+      <pre class="cmd" data-action="install" data-tpl="{commande_installation}" data-lieu="Système IA · dossier WerbSMSI_AI"></pre>
       <p>Huit étapes, rejouables : prérequis, environnement Python, moteur, modèles (empreintes contrôlées), identité et certificats,
         espace, index (≈ 15 min sur processeur la première fois), approbation du certificat <span data-si="poste">sur ce poste</span><span data-si="ilot">sur le serveur</span>.
         En cas d'arrêt, corriger le point signalé ✖ et relancer la même commande.</p>
@@ -258,9 +271,9 @@ footer { color: var(--doux); font-size: 13px; text-align: center; padding: 10px 
     <!-- 5. démarrer -->
     <section class="carte etape" id="e-demarrer" data-titre="Démarrer">
       <div class="entete-etape"><div class="num"></div><h2>Démarrer l'assistant</h2><label class="coche"><input type="checkbox"> Fait</label></div>
-      <pre class="cmd" data-tpl="{start}" data-lieu="Système IA · dossier WerbSMSI_AI"></pre>
+      <pre class="cmd" data-action="start" data-tpl="{start}" data-lieu="Système IA · dossier WerbSMSI_AI"></pre>
       <p>Lance le moteur et la passerelle en arrière-plan, attend qu'elle soit prête et dit ce qui manque. Pour vérifier à tout moment :</p>
-      <pre class="cmd" data-tpl="{status}"></pre>
+      <pre class="cmd" data-action="status" data-tpl="{status}"></pre>
       <div class="note ok"><b>Attendu :</b> « ✔ passerelle prête sur https://… » et « ✔ autorité interne approuvée sur ce poste ».</div>
     </section>
 
@@ -277,7 +290,7 @@ footer { color: var(--doux); font-size: 13px; text-align: center; padding: 10px 
     <section class="carte etape" id="e-declarer" data-titre="Déclarer dans le portail">
       <div class="entete-etape"><div class="num"></div><h2>Déclarer l'assistant dans le portail</h2><label class="coche"><input type="checkbox"> Fait</label></div>
       <p>Une fois par groupe, par un <b>administrateur du groupe</b>. Afficher d'abord la clé publique de la passerelle :</p>
-      <pre class="cmd" data-tpl="{py} {outils}identite.py voir" data-lieu="Système IA · dossier WerbSMSI_AI"></pre>
+      <pre class="cmd" data-action="identity" data-tpl="{py} {outils}identite.py voir" data-lieu="Système IA · dossier WerbSMSI_AI"></pre>
       <ol>
         <li>Ouvrir le portail WerbSMSI, l'espace du groupe, puis <b>⚙️ Administration › Assistant IA</b>.</li>
         <li>Coller la <b>clé publique</b> ; vérifier que l'<b>empreinte</b> calculée par le portail est <b>identique</b> à celle affichée ci-dessus.</li>
@@ -311,9 +324,9 @@ footer { color: var(--doux); font-size: 13px; text-align: center; padding: 10px 
       <pre class="cmd" data-tpl="{start_auto}"></pre>
       <h3>Après une mise à jour de WerbSMSI</h3>
       <p>Les guides et référentiels ont changé : reconstruire l'index, puis redémarrer la passerelle.</p>
-      <pre class="cmd" data-tpl="{py} {outils}indexer.py&#10;{py} {outils}service.py restart"></pre>
+      <pre class="cmd" data-action="reindex" data-tpl="{py} {outils}indexer.py&#10;{py} {outils}service.py restart"></pre>
       <h3>Arrêter</h3>
-      <pre class="cmd" data-tpl="{stop}"></pre>
+      <pre class="cmd" data-action="stop" data-tpl="{stop}"></pre>
       <p>Journaux : <code>donnees/journaux/passerelle.log</code> (passerelle), <code>moteur/serve.log</code> (moteur), <code>donnees/journaux/audit.jsonl</code> (audit chaîné, contrôle : <code>outils/journal.py verifier</code>).</p>
     </section>
 
@@ -336,7 +349,7 @@ footer { color: var(--doux); font-size: 13px; text-align: center; padding: 10px 
 (function () {
   "use strict";
   var CLE = "werbsmsi-ai-deploiement-v1";
-  var etat = { lieu: "poste", reseau: "connecte", os: "windows", espace: "", support: "", faites: {} };
+  var etat = { lieu: "poste", reseau: "connecte", os: "windows", espace: "", support: "", trust: true, faites: {} };
 
   function lire() { try { var t = localStorage.getItem(CLE); if (t) { var d = JSON.parse(t); for (var k in etat) if (k in d) etat[k] = d[k]; } } catch (e) {} }
   function ecrire() { try { localStorage.setItem(CLE, JSON.stringify(etat)); } catch (e) {} }
@@ -348,11 +361,11 @@ footer { color: var(--doux); font-size: 13px; text-align: center; padding: 10px 
     var support = etat.support.trim() || "<support>";
     var archive = win ? "ollama-windows-amd64.zip" : "ollama-linux-amd64.tgz";
     var j = {
-      install: win ? "install.cmd" : "./install.sh",
-      start: win ? "start.cmd" : "./start.sh",
-      stop: win ? "stop.cmd" : "./stop.sh",
-      status: win ? "status.cmd" : "./status.sh",
-      py: win ? ".venv\\Scripts\\python" : ".venv/bin/python",
+      install: win ? ".\\install.cmd" : "./install.sh",
+      start: win ? ".\\start.cmd" : "./start.sh",
+      stop: win ? ".\\stop.cmd" : "./stop.sh",
+      status: win ? ".\\status.cmd" : "./status.sh",
+      py: win ? ".\\.venv\\Scripts\\python" : "./.venv/bin/python",
       outils: "outils" + s,
       espace: espace,
       espace_json: espace.replace(/\\/g, "\\\\"),
@@ -365,6 +378,7 @@ footer { color: var(--doux); font-size: 13px; text-align: center; padding: 10px 
     var c = j.install + ' --space "' + espace + '"';
     if (etat.reseau === "connecte") c += " --download-engine --download-models";
     else c += ' --packages "' + support + s + 'paquets" --engine-archive "' + support + s + archive + '" --models "' + support + s + 'modeles"';
+    if (win && etat.trust) c += " --trust-certificate";
     j.commande_installation = c;
     return j;
   }
@@ -390,9 +404,62 @@ footer { color: var(--doux); font-size: 13px; text-align: center; padding: 10px 
       var b = document.createElement("button"); b.type = "button"; b.className = "copier"; b.textContent = "Copier";
       b.addEventListener("click", function () { copier(code.textContent, b); });
       pre.appendChild(b);
+      var action = pre.getAttribute("data-action");
+      if (LANCEUR && action) {
+        var l = document.createElement("button"); l.type = "button"; l.className = "lancer"; l.textContent = "▶ Lancer"; l.disabled = enCours;
+        var sortie = pre.nextElementSibling && pre.nextElementSibling.classList.contains("sortie") ? pre.nextElementSibling : null;
+        if (!sortie) { sortie = document.createElement("pre"); sortie.className = "sortie"; sortie.hidden = true; pre.parentNode.insertBefore(sortie, pre.nextSibling); }
+        l.addEventListener("click", function () { executer(action, sortie); });
+        pre.appendChild(l);
+      }
     });
     document.querySelectorAll("[data-tpl-txt]").forEach(function (el) { el.textContent = remplir(el.getAttribute("data-tpl-txt"), j); });
     numeroter();
+  }
+
+  /* ---- lanceur local (deploy.cmd) : seule exception à « page sans réseau » ---- */
+  var meta = document.querySelector('meta[name="deploy-token"]');
+  var JETON = meta ? meta.getAttribute("content") : "";
+  var LANCEUR = location.protocol === "http:" && !!JETON;
+  var enCours = false;
+  var ETAPE_DE = { check: "e-prerequis", install: "e-installer", start: "e-demarrer" };
+  var LIBELLE = { check: "Vérification", install: "Installation", start: "Démarrage", stop: "Arrêt", status: "État", identity: "Lecture de la clé", reindex: "Réindexation", restart: "Redémarrage" };
+
+  function api(chemin, corps) {
+    var opt = { headers: { "X-Token": JETON } };
+    if (corps) { opt.method = "POST"; opt.headers["Content-Type"] = "application/json"; opt.body = JSON.stringify(corps); }
+    return fetch(chemin, opt).then(function (r) { return r.json(); });
+  }
+  function classe(l) { return /^\s*✔/.test(l) ? "ok" : /^\s*✖/.test(l) ? "ko" : /^\s*⚠/.test(l) ? "av" : /^\$ /.test(l) ? "cmd-l" : ""; }
+  function ajouter(sortie, ligne) {
+    var s = document.createElement("span"); if (classe(ligne)) s.className = classe(ligne);
+    s.textContent = ligne + "\n"; sortie.appendChild(s); sortie.scrollTop = sortie.scrollHeight;
+  }
+  function boutons(actif) { document.querySelectorAll("button.lancer").forEach(function (b) { b.disabled = !actif; }); }
+
+  function executer(action, sortie) {
+    if (enCours) return;
+    sortie.hidden = false; sortie.textContent = "";
+    var params = { space: etat.espace.trim(), mode: etat.reseau, support: etat.support.trim(), trust: !!(etat.trust && etat.os === "windows") };
+    if (action === "install" && !params.space) { ajouter(sortie, "✖ Renseignez d'abord le dossier de l'espace WerbSMSI (« Votre déploiement », en haut)."); return; }
+    enCours = true; boutons(false);
+    function fin() { enCours = false; boutons(true); }
+    api("/api/run", { action: action, params: params }).then(function (d) {
+      if (!d.id) { ajouter(sortie, "✖ " + (d.erreur || "refusé")); fin(); return; }
+      var depuis = 0;
+      (function suite() {
+        api("/api/job/" + d.id + "?from=" + depuis).then(function (r) {
+          (r.lignes || []).forEach(function (l) { ajouter(sortie, l); });
+          depuis = r.suite || depuis;
+          if (!r.fini) { setTimeout(suite, 700); return; }
+          var bilan = document.createElement("span"); bilan.className = "fin " + (r.code === 0 ? "ok" : "ko");
+          bilan.textContent = r.code === 0 ? "✔ " + LIBELLE[action] + " terminé" : "✖ " + LIBELLE[action] + " : points à corriger (code " + r.code + ")";
+          sortie.appendChild(bilan); sortie.scrollTop = sortie.scrollHeight;
+          if (r.code === 0 && ETAPE_DE[action]) { etat.faites[ETAPE_DE[action]] = true; ecrire(); numeroter(); }
+          fin();
+        }, function () { ajouter(sortie, "✖ le lanceur ne répond plus (fermé ?) : relancer deploy.cmd"); fin(); });
+      })();
+    }, function () { ajouter(sortie, "✖ le lanceur ne répond pas : relancer deploy.cmd"); fin(); });
   }
 
   function etapes() { return Array.prototype.filter.call(document.querySelectorAll("section.etape"), function (s) { return !s.hidden; }); }
@@ -445,6 +512,17 @@ footer { color: var(--doux); font-size: 13px; text-align: center; padding: 10px 
   });
   document.getElementById("tout-effacer").addEventListener("click", function () { etat.faites = {}; ecrire(); numeroter(); });
   document.getElementById("imprimer").addEventListener("click", function () { window.print(); });
+  var cb = document.getElementById("trust");
+  if (cb) { cb.checked = !!etat.trust; cb.addEventListener("change", function () { etat.trust = cb.checked; ecrire(); rendre(); }); }
+  var mode = document.getElementById("mode");
+  if (LANCEUR) {
+    mode.classList.add("on"); mode.textContent = "● Lanceur local actif : les boutons ▶ Lancer exécutent les actions du kit sur CE poste, et rien d'autre.";
+    var q = document.getElementById("quitter"); q.hidden = false;
+    q.addEventListener("click", function () { api("/api/quit", {}).then(function () { mode.textContent = "Lanceur arrêté : cette page peut être fermée."; mode.classList.remove("on"); boutons(false); }); });
+    try { history.replaceState(null, "", location.pathname); } catch (e) { }
+  } else {
+    mode.textContent = "Mode copie : « Copier », puis coller dans PowerShell. Pour lancer depuis cette page : double-cliquer sur deploy.cmd (ou ./deploy.sh).";
+  }
   rendre();
 })();
 </script>

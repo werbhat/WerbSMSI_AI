@@ -332,8 +332,15 @@ def espace(a) -> bool:
         K.echec("espace non configuré : la passerelle refusera de répondre (relancer avec --space <dossier>)")
         return False
     if not (choix / K.FICHIER_COMPTES).is_file():
-        K.echec(f"{choix} ne contient pas {K.FICHIER_COMPTES}")
-        return False
+        sous = sorted(p.parent for p in choix.glob(f"*/{K.FICHIER_COMPTES}")) if choix.is_dir() else []
+        if len(sous) == 1:
+            K.avert(f"{choix} ne contient pas {K.FICHIER_COMPTES} ; trouvé dans le sous-dossier {sous[0].name} : utilisé")
+            choix = sous[0]
+        else:
+            K.echec(f"{choix} ne contient pas {K.FICHIER_COMPTES}"
+                    + (f" (sous-dossiers possibles : {', '.join(p.name for p in sous)})" if sous else ""))
+            print('    relancer : install.cmd --space "<dossier qui contient werbsmsi.comptes.json>"')
+            return False
     if not a.verifier and str(choix) != actuel:
         K.ecrire_local({"passerelle": {"espace": str(choix)}})
         K.ok(f"espace enregistré dans config/local.json : {choix}")

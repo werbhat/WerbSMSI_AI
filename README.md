@@ -68,7 +68,7 @@ WerbSMSI_AI/
 ├── outils/                 commandes : install, service, engine, indexer, demander, passerelle, identite,
 │                           skills, modeles, sas, preparer_kit, journal
 ├── install.cmd / .sh     installation et mise en service (docs/installation.md)
-├── deploiement.html        assistant de déploiement pas à pas (ouvrir dans Edge)
+├── deploy.cmd / .sh        lanceur local + deploiement.html : assistant de déploiement avec boutons ▶ Lancer
 ├── start · stop · status (.cmd / .sh)   démarrage quotidien
 ├── deploiement/            Dockerfile, docker-compose.yml, notes d'hébergement
 ├── atelier/documentation/  supports finis (infographie d'architecture et de sécurité)
@@ -85,7 +85,7 @@ WerbSMSI_AI/
 Le dépôt ne contient ni le moteur ni les modèles : l'installateur les récupère (origine officielle,
 empreintes vérifiées) ou les prend sur un support préparé pour un poste sans Internet.
 Prérequis, options, mode hors ligne, déclaration et dépannage : **[docs/installation.md](docs/installation.md)**.
-Pas à pas interactif : ouvrir **[deploiement.html](deploiement.html)** dans Edge (hors ligne) : choix du scénario, commandes prêtes à copier, suivi des étapes.
+Pas à pas interactif : double-cliquer sur **`deploy.cmd`** (ouvre [deploiement.html](deploiement.html) avec des boutons ▶ Lancer) : choix du scénario, commandes prêtes à lancer ou à copier, suivi des étapes.
 
 ```text
 (WerbSMSI et WerbSMSI_AI clonés côte à côte)

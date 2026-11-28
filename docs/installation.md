@@ -11,9 +11,14 @@ d'installation système, pas de droits d'administrateur. Supprimer le dossier ef
 
 ---
 
-> **Assistant de déploiement** : [deploiement.html](../deploiement.html), à la racine du kit, s'ouvre dans Edge sans serveur ni
-> réseau. Il adapte les étapes au scénario (poste seul ou serveur de l'îlot, avec ou sans Internet, Windows ou Linux),
-> produit les commandes avec vos chemins et garde la trace des étapes faites.
+> **Assistant de déploiement** : double-cliquer sur `deploy.cmd` (Linux : `./deploy.sh`) ouvre [deploiement.html](../deploiement.html)
+> avec un petit lanceur local : les boutons **▶ Lancer** exécutent les actions du kit (vérifier, installer, démarrer, arrêter, état…)
+> et affichent le résultat dans la page. La page adapte les étapes au scénario (poste seul ou serveur de l'îlot, avec ou sans
+> Internet, Windows ou Linux) et garde la trace des étapes faites. Ouverte directement, sans le lanceur, elle ne fait que préparer
+> les commandes à copier (sous PowerShell, elles commencent par `.\`).
+>
+> Le lanceur est la seule exception à « une page sans action » : il n'écoute que sur 127.0.0.1 (port aléatoire), exige un jeton
+> secret, n'exécute qu'une **liste fixe** d'actions (jamais une commande libre) et s'arrête seul après 30 minutes d'inactivité.
 
 ## 1. En bref
 
@@ -51,7 +56,7 @@ Double-cliquer sur un `.cmd` laisse la fenêtre ouverte à la fin, pour lire le 
 | Processeur graphique | aucun | — | fonctionne sur processeur seul (réponses plus lentes) |
 | Ports locaux | 8443 et 11435 libres | — | passerelle HTTPS et moteur (127.0.0.1 seulement) |
 | Navigateur | Microsoft Edge | — | celui du portail WerbSMSI |
-| WerbSMSI | cloné **à côté** du kit | — | l'index est construit à partir de ses guides et référentiels (lecture seule). Un simple clone suffit ; la charte et les exigences CartoSI, non publiées, sont ignorées (avertissement) |
+| WerbSMSI | cloné **à côté** du kit | — | l'index est construit à partir de ses guides et référentiels (lecture seule). Un simple clone suffit : seul le contenu publié est lu (guides, référentiels, données NIS2 et IEC 62443 des modules), jamais les sources de développement |
 | Espace WerbSMSI | dossier contenant `werbsmsi.comptes.json` | — | la passerelle y relit les comptes et les droits à chaque question |
 
 L'installateur contrôle ces points lui-même (étape 1) et dit ce qui manque.
