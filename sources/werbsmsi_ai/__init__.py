@@ -3,6 +3,6 @@
 """WerbSMSI.AI : assistant IA local (RAG) pour WerbSMSI."""
 
 PRODUIT = "WerbSMSI.AI"
-VERSION = "0.2.0"
+VERSION = "0.3.0"
 AUTEUR = "@WerbHat"
 SIGNATURE = "Développé par @WerbHat"

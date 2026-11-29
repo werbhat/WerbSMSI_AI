@@ -87,7 +87,7 @@ def test_processus_inexistant():
 
 
 def test_lanceurs_presents_et_fins_de_ligne():
-    for nom in ("install", "start", "stop", "status", "deploy"):
+    for nom in ("install", "start", "stop", "status", "console", "deploy"):
         cmd = (RACINE / f"{nom}.cmd").read_bytes()
         assert b"\r\n" in cmd and b"\n" not in cmd.replace(b"\r\n", b"")      # CRLF strict pour cmd.exe
         assert b"\r" not in (RACINE / f"{nom}.sh").read_bytes()
@@ -98,9 +98,9 @@ def test_tampon_des_dependances_suit_requirements():
 
 
 def test_page_de_deploiement_coherente_avec_le_kit():
-    """deploiement.html : options citées existantes, version du kit, aucune adresse externe."""
+    """console.html : options citées existantes, version du kit, aucune adresse externe."""
     import re
-    page = (RACINE / "deploiement.html").read_text(encoding="utf-8")
+    page = (RACINE / "console.html").read_text(encoding="utf-8")
     scripts = "".join((RACINE / "outils" / f).read_text(encoding="utf-8") for f in ("install.py", "service.py", "engine.py", "preparer_kit.py"))
     texte = re.sub(r"<style>.*?</style>", "", page, flags=re.S)          # variables CSS (--fond…) écartées
     for option in set(re.findall(r"(?<![\w-])--[a-z][a-z-]+", texte)):
@@ -134,29 +134,32 @@ def test_espace_trouve_dans_un_sous_dossier(tmp_path, monkeypatch):
     assert json.loads((tmp_path / "local.json").read_text(encoding="utf-8"))["passerelle"]["espace"] == str(tmp_path / "SMSI_X")
 
 
-# ── lanceur local de l'assistant de déploiement (outils/deploy_ui.py) ───────────────────────────────────────────────
+# ── console de gestion (outils/console.py) ──────────────────────────────────────────────────────────────────────────
 @pytest.fixture
-def lanceur():
+def console(tmp_path, monkeypatch):
     import http.client
     import threading
-    import deploy_ui as D
-    etat = D.Lanceur(0)
+    import console as D
+    monkeypatch.setattr(D, "JETON_FICHIER", tmp_path / "console.token")
+    etat = D.Console(0, D.jeton_enregistre())
     srv = D.ThreadingHTTPServer(("127.0.0.1", 0), D.fabriquer(etat))
     etat.port, etat.serveur = srv.server_address[1], srv
     threading.Thread(target=srv.serve_forever, daemon=True).start()
 
-    def appel(chemin, methode="GET", corps=None, host=None, jeton=None, origine=None):
+    def appel(chemin, methode="GET", corps=None, host=None, cookie=None, origine=None, entete=True):
         c = http.client.HTTPConnection("127.0.0.1", etat.port, timeout=10)
         h = {"Host": host or f"127.0.0.1:{etat.port}"}
-        if jeton is not None:
-            h["X-Token"] = jeton
+        if cookie is not None:
+            h["Cookie"] = f"{D.COOKIE}={cookie}"
         if origine:
             h["Origin"] = origine
+        if entete:
+            h["X-Console"] = "1"
         if corps is not None:
             h["Content-Type"] = "application/json"
         c.request(methode, chemin, body=json.dumps(corps) if corps is not None else None, headers=h)
         r = c.getresponse()
-        res = r.status, r.read().decode("utf-8")
+        res = r.status, r.read().decode("utf-8"), dict(r.getheaders())
         c.close()
         return res
     yield etat, appel
@@ -164,55 +167,99 @@ def lanceur():
     srv.server_close()
 
 
-def test_lanceur_refuse_sans_jeton_mauvais_hote_ou_mauvaise_origine(lanceur):
-    etat, appel = lanceur
-    assert appel("/")[0] == 403                                                           # page sans jeton
-    assert appel(f"/?t={etat.jeton}", host="evil.example")[0] == 403                      # DNS rebinding
-    assert appel("/api/run", "POST", {"action": "status"})[0] == 401                      # appel sans jeton
-    assert appel("/api/run", "POST", {"action": "status"}, jeton="faux")[0] == 401
-    assert appel("/api/run", "POST", {"action": "status"}, jeton=etat.jeton, origine="http://evil.example")[0] == 403
+def test_console_jeton_persistant_et_prive(tmp_path, monkeypatch):
+    import console as D
+    monkeypatch.setattr(D, "JETON_FICHIER", tmp_path / "donnees" / "console.token")
+    j1 = D.jeton_enregistre()
+    assert len(j1) >= 32 and D.jeton_enregistre() == j1                       # stable d'un lancement à l'autre (adresse en favori)
 
 
-def test_lanceur_sert_la_page_avec_le_jeton_et_rien_d_autre(lanceur):
-    etat, appel = lanceur
-    code, corps = appel(f"/?t={etat.jeton}")
-    assert code == 200 and f'name="deploy-token" content="{etat.jeton}"' in corps
-    assert appel(f"/outils/install.py?t={etat.jeton}")[0] == 404                           # aucun autre fichier servi
+def test_console_page_exige_le_jeton_puis_un_cookie(console):
+    etat, appel = console
+    assert appel("/")[0] == 403 and appel("/?t=faux")[0] == 403
+    code, _, h = appel(f"/?t={etat.jeton}")
+    assert code == 302 and h["Location"] == "/" and "HttpOnly" in h["Set-Cookie"] and "SameSite=Strict" in h["Set-Cookie"]
+    code, corps, _ = appel("/", cookie=etat.jeton)
+    assert code == 200 and "Console WerbSMSI.AI" in corps and etat.jeton not in corps       # le jeton n'est jamais dans la page
+    assert appel("/outils/install.py", cookie=etat.jeton)[0] == 404                         # aucun autre fichier servi
+    assert appel("/", host="evil.example", cookie=etat.jeton)[0] == 403                      # DNS rebinding
 
 
-def test_lanceur_liste_blanche_et_parametres_valides(lanceur, tmp_path):
-    etat, appel = lanceur
+def test_console_api_refuse_sans_cookie_en_tete_ou_origine(console):
+    etat, appel = console
+    assert appel("/api/state")[0] == 401                                                    # sans cookie
+    assert appel("/api/state", cookie="faux")[0] == 401
+    assert appel("/api/state", cookie=etat.jeton, entete=False)[0] == 403                    # sans en-tête personnalisé
+    assert appel("/api/state", cookie=etat.jeton, origine="http://evil.example")[0] == 403   # autre site
+    assert appel("/api/state", cookie=etat.jeton, host="evil.example")[0] == 403
+    assert json.loads(appel("/api/ping")[1]) == {"console": True}                            # seul point sans session, sans information
+
+
+def test_console_liste_blanche_confirmation_et_parametres(console, tmp_path):
+    etat, appel = console
     for action, params in (("format_c", {}), ("install", {}), ("install", {"space": str(tmp_path / "absent")}),
-                           ("install", {"space": str(tmp_path), "mode": "horsligne", "support": str(tmp_path)})):
-        code, corps = appel("/api/run", "POST", {"action": action, "params": params}, jeton=etat.jeton)
+                           ("install", {"space": str(tmp_path), "mode": "horsligne", "support": str(tmp_path)}), ("reindex", {}),
+                           ("reindex", {"confirm": "oui"})):
+        code, corps, _ = appel("/api/run", "POST", {"action": action, "params": params}, cookie=etat.jeton)
         assert code == 422, (action, corps)
-    import deploy_ui as D
+    import console as D
     cmds = D.commandes("install", {"space": str(tmp_path), "mode": "connecte", "trust": True})
     assert cmds[0][-1] == "--trust-certificate" and "--non-interactive" in cmds[0] and str(tmp_path) in cmds[0]
-    assert all(isinstance(a, str) for c in cmds for a in c)                                # liste d'arguments, jamais une chaîne de shell
+    assert all(isinstance(a, str) for c in cmds for a in c)                                  # liste d'arguments, jamais une chaîne de shell
+    assert D.SENSIBLES == ("reindex",) and not any("model" in a for a in D.ACTIONS)           # changement de modèle : hors console
 
 
-def test_lanceur_execute_une_action_et_rend_la_sortie(lanceur, monkeypatch):
+def test_console_journaux_en_liste_blanche(console, tmp_path, monkeypatch):
+    import console as D
+    etat, appel = console
+    journal = tmp_path / "passerelle.log"
+    journal.write_text("\n".join(f"ligne {i}" for i in range(500)) + "\n" + "x" * 5000, encoding="utf-8")
+    monkeypatch.setitem(D.JOURNAUX, "passerelle", journal)
+    code, corps, _ = appel("/api/log?nom=passerelle", cookie=etat.jeton)
+    d = json.loads(corps)
+    assert code == 200 and len(d["lignes"]) == D.MAX_JOURNAL and all(len(l) <= D.MAX_LIGNE for l in d["lignes"])
+    assert appel("/api/log?nom=../../etc/passwd", cookie=etat.jeton)[0] == 422
+    assert appel("/api/log?nom=audit", cookie=etat.jeton)[0] == 422                           # seuls les journaux listés
+
+
+def test_console_etat_en_direct(console, monkeypatch):
+    import console as D
+    etat, appel = console
+    monkeypatch.setattr(D.K, "sante", lambda delai=2: ("arretee", {}))
+    monkeypatch.setattr(D.MOT, "version", lambda: None)
+    monkeypatch.setattr(etat, "certificat", lambda: True)
+    code, corps, _ = appel("/api/state", cookie=etat.jeton)
+    d = json.loads(corps)
+    assert code == 200 and d["resume"]["niveau"] == "ko" and "injoignable" in d["resume"]["texte"]
+    niveaux = {v["id"]: v["niveau"] for v in d["voyants"]}
+    assert niveaux["moteur"] == "ko" and niveaux["passerelle"] == "ko" and niveaux["certificat"] == "ok"
+    monkeypatch.setattr(D.K, "sante", lambda delai=2: ("ok", {}))
+    monkeypatch.setattr(D.K, "version_passerelle", lambda d=2: {"modeles": {"qwen": "sha256:x"}, "alertes": []})
+    d = json.loads(appel("/api/state", cookie=etat.jeton)[1])
+    assert d["resume"]["niveau"] == "ok" and d["modeles"] == [{"nom": "qwen", "empreinte": "sha256:x"}]
+
+
+def test_console_execute_une_action_et_rend_la_sortie(console, monkeypatch):
     import time
-    import deploy_ui as D
-    etat, appel = lanceur
+    import console as D
+    etat, appel = console
     monkeypatch.setattr(D, "commandes", lambda action, p: [[sys.executable, "-c", "print('bonjour ✔')"]])
-    code, corps = appel("/api/run", "POST", {"action": "status"}, jeton=etat.jeton)
+    code, corps, _ = appel("/api/run", "POST", {"action": "status"}, cookie=etat.jeton)
     assert code == 200
     job = json.loads(corps)["id"]
     for _ in range(50):
-        code, corps = appel(f"/api/job/{job}?from=0", jeton=etat.jeton)
-        r = json.loads(corps)
+        r = json.loads(appel(f"/api/job/{job}?from=0", cookie=etat.jeton)[1])
         if r["fini"]:
             break
         time.sleep(0.1)
     assert r["fini"] and r["code"] == 0 and any("bonjour ✔" in l for l in r["lignes"])
-    assert appel("/api/job/inconnu", jeton=etat.jeton)[0] == 404
+    assert appel("/api/job/inconnu", cookie=etat.jeton)[0] == 404
 
 
 def test_page_commandes_windows_avec_le_prefixe_powershell():
-    page = (RACINE / "deploiement.html").read_text(encoding="utf-8")
-    deux = chr(92) * 2                                       # la page contient .\install.cmd (échappement JavaScript)
+    page = (RACINE / "console.html").read_text(encoding="utf-8")
+    deux = chr(92) * 2                                       # la page contient .\\install.cmd (échappement JavaScript)
     for nom in ("install", "start", "stop", "status"):
         assert 'win ? ".' + deux + nom + '.cmd"' in page, nom
-    assert (RACINE / "outils" / "deploy_ui.py").is_file() and b"\r\n" in (RACINE / "deploy.cmd").read_bytes()
+    assert (RACINE / "outils" / "console.py").is_file() and b"\r\n" in (RACINE / "console.cmd").read_bytes()
+    assert 'data-ctl="start"' in page and 'data-ctl="stop"' in page and 'data-run="reindex"' in page

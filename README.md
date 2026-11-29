@@ -2,7 +2,7 @@
 # WerbSMSI.AI
 
 > Assistant IA local (on-premise) de WerbSMSI : répond aux questions sur la démarche SMSI, les modules et les référentiels, en citant ses sources, sans qu'aucune donnée ne quitte l'organisation.
-> Version **0.2.0** (phases 0 à 4, kit d'installation) — Développé par **@WerbHat**
+> Version **0.3.0** (phases 0 à 4, kit d'installation, console de gestion) — Développé par **@WerbHat**
 
 ---
 
@@ -15,7 +15,7 @@
 | 2 – Passerelle | Service HTTP + harness, sas d'import, registre des skills et des modèles : **fait** (hors bac à sable conteneur des PDF) |
 | 3 – Intégration au portail | **Fait** : portail 1.25.0 (3a) puis socle 1.15.0 dans 16 modules (3b) ; IA éteinte par défaut |
 | 4 – Outils en lecture seule | **Fait** (portail 1.26.0) : 7 outils exécutés dans le portail, sites hors droits masqués |
-| Kit d'installation | **Fait** (0.2.0) : `install.cmd`, `start.cmd`, `stop.cmd`, `status.cmd` — [docs/installation.md](docs/installation.md) |
+| Kit d'installation et console | **Fait** (0.3.0) : `install.cmd`, `start.cmd`, `stop.cmd`, `status.cmd`, **`console.cmd`** (console dans le navigateur) — [docs/installation.md](docs/installation.md) |
 
 WerbSMSI.AI **lit** les dépôts WerbSMSI (guides, référentiels, charte) pour construire son index ; il n'y écrit jamais.
 
@@ -68,7 +68,7 @@ WerbSMSI_AI/
 ├── outils/                 commandes : install, service, engine, indexer, demander, passerelle, identite,
 │                           skills, modeles, sas, preparer_kit, journal
 ├── install.cmd / .sh     installation et mise en service (docs/installation.md)
-├── deploy.cmd / .sh        lanceur local + deploiement.html : assistant de déploiement avec boutons ▶ Lancer
+├── console.cmd / .sh       console de gestion dans le navigateur (console.html) : état, démarrage/arrêt, installation…
 ├── start · stop · status (.cmd / .sh)   démarrage quotidien
 ├── deploiement/            Dockerfile, docker-compose.yml, notes d'hébergement
 ├── atelier/documentation/  supports finis (infographie d'architecture et de sécurité)
@@ -85,7 +85,7 @@ WerbSMSI_AI/
 Le dépôt ne contient ni le moteur ni les modèles : l'installateur les récupère (origine officielle,
 empreintes vérifiées) ou les prend sur un support préparé pour un poste sans Internet.
 Prérequis, options, mode hors ligne, déclaration et dépannage : **[docs/installation.md](docs/installation.md)**.
-Pas à pas interactif : double-cliquer sur **`deploy.cmd`** (ouvre [deploiement.html](deploiement.html) avec des boutons ▶ Lancer) : choix du scénario, commandes prêtes à lancer ou à copier, suivi des étapes.
+**Console de gestion** : double-cliquer sur **`console.cmd`** ouvre [console.html](console.html) dans le navigateur (adresse locale fixe, mise en favori possible) : *État* (voyants en direct, Démarrer / Redémarrer / Arrêter), *Installation* (pas à pas, commandes prêtes à lancer ou à copier), *Déclaration* (clé publique à copier) et *Journaux et contenu*.
 
 ```text
 (WerbSMSI et WerbSMSI_AI clonés côte à côte)
@@ -198,5 +198,6 @@ python outils/journal.py verifier | refus | traces
 |---|---|---|
 | 0.1.0 | 2026-11 | Phases 0 à 2 : cadrage, preuve de concept, passerelle et harness, sas d'import, évaluation |
 | 0.2.0 | 2026-11 | Phases 3 et 4 (côté passerelle), kit d'installation et de démarrage |
+| 0.3.0 | 2026-11 | Console de gestion dans le navigateur, corpus lu depuis un simple clone de WerbSMSI |
 
 Licence MIT — voir [LICENSE](LICENSE). Sécurité : [SECURITY.md](SECURITY.md).

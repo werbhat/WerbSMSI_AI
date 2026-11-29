@@ -11,14 +11,17 @@ d'installation système, pas de droits d'administrateur. Supprimer le dossier ef
 
 ---
 
-> **Assistant de déploiement** : double-cliquer sur `deploy.cmd` (Linux : `./deploy.sh`) ouvre [deploiement.html](../deploiement.html)
-> avec un petit lanceur local : les boutons **▶ Lancer** exécutent les actions du kit (vérifier, installer, démarrer, arrêter, état…)
-> et affichent le résultat dans la page. La page adapte les étapes au scénario (poste seul ou serveur de l'îlot, avec ou sans
-> Internet, Windows ou Linux) et garde la trace des étapes faites. Ouverte directement, sans le lanceur, elle ne fait que préparer
-> les commandes à copier (sous PowerShell, elles commencent par `.\`).
+> **Console de gestion** : double-cliquer sur `console.cmd` (Linux : `./console.sh`) ouvre [console.html](../console.html) dans le navigateur,
+> à une adresse locale fixe (`http://127.0.0.1:8444/`, mise en favori possible). Quatre onglets :
+> **État** (moteur, passerelle, espace, certificat, index, modèles ; boutons Démarrer, Redémarrer, Arrêter),
+> **Installation** (scénario, commandes prêtes à lancer ou à copier, suivi des étapes), **Déclaration** (clé publique et empreinte à copier pour le portail),
+> **Journaux et contenu** (journaux, audit, refus, questions sans réponse, skills, réindexation avec confirmation).
+> Ouverte directement, sans `console.cmd`, la page ne fait que préparer les commandes à copier (sous PowerShell, elles commencent par `.\`).
 >
-> Le lanceur est la seule exception à « une page sans action » : il n'écoute que sur 127.0.0.1 (port aléatoire), exige un jeton
-> secret, n'exécute qu'une **liste fixe** d'actions (jamais une commande libre) et s'arrête seul après 30 minutes d'inactivité.
+> La console est la seule exception à « une page sans action » : elle n'écoute que sur 127.0.0.1, exige un jeton secret (`donnees/console.token`,
+> échangé contre un cookie `HttpOnly`), n'exécute qu'une **liste fixe** d'actions (jamais une commande libre) et se ferme seule après 4 heures sans page ouverte.
+> **L'arrêter n'arrête pas l'assistant** (la passerelle tourne en arrière-plan). Le changement de modèle reste en ligne de commande (`outils/modeles.py`),
+> après évaluation. `deploy.cmd` reste un alias de `console.cmd`.
 
 ## 1. En bref
 
@@ -184,6 +187,7 @@ après l'installation, et la clé d'identité (`donnees/identite/`) ne quitte ja
 | 🤖 Indisponible — passerelle injoignable | passerelle arrêtée | `start.cmd` |
 | 🤖 Indisponible — passerelle injoignable (alors que `status.cmd` dit « prête ») | autorité interne non approuvée sur **ce** poste : Edge refuse le HTTPS | `install.cmd` (étape 8) ou `certutil -user -addstore Root …`, puis fermer et rouvrir Edge |
 | 🤖 Indisponible — état dégradé | passerelle démarrée mais refuse de répondre : espace non configuré, moteur arrêté, modèle ou index non conforme, journal altéré | `status.cmd` liste les alertes ; souvent `install.cmd` suffit |
+| Panneau : « Session expirée : reconnectez-vous au portail » alors que tout est vert | La passerelle lit **un autre espace** que celui ouvert dans le portail (autre groupe, autre clé : elle ne peut pas valider le ticket) | Console › État : l'espace affiché doit être celui du portail ; sinon `install.cmd --space "<bon dossier>"` puis redémarrer (la session expire aussi après quelques heures : se reconnecter) |
 | 🤖 Identité refusée | la clé déclarée n'est pas celle de cette passerelle (kit réinstallé, mauvais serveur) | comparer `python outils/identite.py voir` à la déclaration, et redéclarer si le kit a été réinstallé |
 | Réponses très lentes | processeur seul, premier appel (chargement du modèle) | normal au premier appel ; voir les choix de matériel du [cadrage](cadrage.md) |
 
